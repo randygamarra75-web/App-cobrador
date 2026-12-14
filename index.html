@@ -28,7 +28,6 @@
     .btn-press:active {
       transform: scale(0.96);
     }
-    /* Ocultar scrollbar en listas */
     ::-webkit-scrollbar {
       width: 4px;
     }
@@ -288,12 +287,13 @@
 
     // TU CONFIGURACIÓN DE FIREBASE (control-de-pasajes)
     const firebaseConfig = {
-      apiKey: "AIzaSyDODmg_ngDT_t80CeMJGnHx...", // <-- Pega aquí tu apiKey completa de la captura 1 si la truncó, o cópiala directo de Firebase
+      apiKey: "AIzaSyDODmg_ngDT_t80CeMJGnHxXctPW1peY-k",
       authDomain: "control-de-pasajes.firebaseapp.com",
       projectId: "control-de-pasajes",
       storageBucket: "control-de-pasajes.firebasestorage.app",
       messagingSenderId: "644835907587",
-      appId: "1:644835907587:web:5ef16cb943..." // <-- Pega aquí tu appId completo
+      appId: "1:644835907587:web:5ef16cb943b2c52a30d636",
+      measurementId: "G-2FR9HWY5SN"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -410,7 +410,7 @@
           updatePinDots();
         }
       } catch (e) {
-        errorEl.textContent = "Sin conexión. Revisa internet o tus claves Firebase.";
+        errorEl.textContent = "Error de permisos en Firestore. Revisa las Reglas en Firebase.";
         pinBuffer = "";
         updatePinDots();
       }
@@ -426,7 +426,6 @@
       document.getElementById('col-name').textContent = user.name;
       requestWakeLock();
 
-      // Cargar o crear sesión activa de este cobrador en la nube
       const sessionRef = doc(db, "active_sessions", user.id);
       const snap = await getDoc(sessionRef);
 
@@ -480,7 +479,6 @@
         currentSession.count100++;
         actionHistory.push('medio');
       } else if (type === 'yape') {
-        // Yape convierte un pasaje de 1.50 (o suma uno si no había) a pago digital
         if (currentSession.count150 <= currentSession.yapeCount) {
           currentSession.count150++;
           actionHistory.push('yape_plus_normal');
@@ -572,7 +570,6 @@ Hora: ${currentSession.startedAt} - ${now}
       const yapeMoney = yape * 1.5;
       const cashMoney = Math.max(0, totalMoney - yapeMoney);
 
-      // Guardar vuelta en el historial para el Administrador
       await addDoc(collection(db, "completed_rounds"), {
         userId: currentUser.id,
         userName: currentUser.name,
@@ -589,7 +586,6 @@ Hora: ${currentSession.startedAt} - ${now}
         closedTimeStr: new Date().toLocaleString('es-PE')
       });
 
-      // Reiniciar contadores para la siguiente vuelta
       currentSession.round += 1;
       currentSession.count150 = 0;
       currentSession.count100 = 0;
@@ -624,7 +620,6 @@ Hora: ${currentSession.startedAt} - ${now}
     };
 
     function listenAdminData() {
-      // 1. Escuchar unidades en vivo
       unsubLive = onSnapshot(collection(db, "active_sessions"), (snap) => {
         let globalTotal = 0, globalCash = 0, globalYape = 0;
         const listEl = document.getElementById('admin-live-list');
@@ -668,7 +663,6 @@ Hora: ${currentSession.startedAt} - ${now}
         document.getElementById('admin-live-yape').textContent = `S/ ${globalYape.toFixed(2)}`;
       });
 
-      // 2. Escuchar historial de vueltas cerradas
       const qHist = query(collection(db, "completed_rounds"), orderBy("closedAt", "desc"));
       unsubHistory = onSnapshot(qHist, (snap) => {
         const histEl = document.getElementById('admin-history-list');
@@ -698,7 +692,6 @@ Hora: ${currentSession.startedAt} - ${now}
         });
       });
 
-      // 3. Escuchar usuarios registrados
       unsubUsers = onSnapshot(collection(db, "collectors"), (snap) => {
         const usersEl = document.getElementById('admin-users-list');
         usersEl.innerHTML = "";
