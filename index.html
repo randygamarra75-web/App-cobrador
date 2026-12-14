@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Control de Pasajes Pro</title>
+
+  <!-- Configuración App Nativa (PWA) -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pasajes Pro">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3448/3448339.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+    /* Ocultar scrollbar en listas */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #18181b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-zinc-950">
+
+  <!-- CONTENEDOR VERTICAL 9:16 -->
+  <div id="app" class="w-full max-w-[440px] min-h-screen bg-zinc-950 flex flex-col justify-between relative border-x border-zinc-900 shadow-2xl">
+
+    <!-- ==================== 1. PANTALLA DE LOGIN (PIN) ==================== -->
+    <div id="view-login" class="flex-1 flex flex-col justify-between p-6">
+      <div class="text-center mt-8">
+        <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white">PASAJES PRO</h1>
+        <p id="login-subtitle" class="text-zinc-400 text-sm mt-1">Ingresa tu PIN secreto de 4 dígitos</p>
+      </div>
+
+      <!-- Indicador de Puntos PIN -->
+      <div class="my-6">
+        <div id="pin-dots" class="flex justify-center gap-4 mb-3">
+          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
+          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
+          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
+          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
+        </div>
+        <p id="login-error" class="text-center text-rose-400 text-xs font-semibold h-4"></p>
+      </div>
+
+      <!-- Teclado Numérico Gigante -->
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <button onclick="pressPin('1')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">1</button>
+        <button onclick="pressPin('2')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">2</button>
+        <button onclick="pressPin('3')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">3</button>
+        <button onclick="pressPin('4')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">4</button>
+        <button onclick="pressPin('5')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">5</button>
+        <button onclick="pressPin('6')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">6</button>
+        <button onclick="pressPin('7')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">7</button>
+        <button onclick="pressPin('8')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">8</button>
+        <button onclick="pressPin('9')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">9</button>
+        <button onclick="clearPin()" class="btn-press h-16 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl text-xs font-bold text-zinc-400 uppercase tracking-wider">Borrar</button>
+        <button onclick="pressPin('0')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">0</button>
+        <button onclick="backspacePin()" class="btn-press h-16 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl flex items-center justify-center text-zinc-300">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="text-center text-[11px] text-zinc-600">
+        PIN Admin inicial: <span class="text-zinc-400 font-mono">0000</span>
+      </div>
+    </div>
+
+    <!-- ==================== 2. VISTA COBRADOR (VERTICAL ORIGINAL) ==================== -->
+    <div id="view-collector" class="hidden flex-1 flex flex-col justify-between p-4 gap-3">
+      <!-- Barra Superior -->
+      <div class="flex items-center justify-between bg-zinc-900/90 border border-zinc-800 px-3.5 py-2.5 rounded-2xl">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="col-unit" class="bg-emerald-500/20 text-emerald-400 text-xs font-black px-2 py-0.5 rounded-md">UNIDAD</span>
+            <span id="col-name" class="text-sm font-bold text-white truncate max-w-[130px]">Cobrador</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="col-round-label" class="text-xs text-zinc-400 font-medium">Vuelta #1</span>
+            <span id="wake-badge" class="text-[10px] text-amber-400/90 font-semibold">• Pantalla Activa</span>
+          </div>
+        </div>
+        <button onclick="logout()" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-700">
+          Salir
+        </button>
+      </div>
+
+      <!-- Tarjeta de Totales en Tiempo Real -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 shadow-lg">
+        <div class="flex justify-between items-baseline">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Total Vuelta</span>
+          <span id="col-total-pax" class="text-xs font-bold text-zinc-400">0 pasajeros</span>
+        </div>
+        <div class="text-4xl font-black text-white tracking-tight my-1" id="col-total-money">S/ 0.00</div>
+
+        <!-- Desglose Efectivo vs Yape -->
+        <div class="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-zinc-800/80">
+          <div class="bg-zinc-950/70 rounded-2xl p-2.5 border border-zinc-800/60">
+            <div class="text-[11px] font-bold text-zinc-400 uppercase">Efectivo Caja</div>
+            <div id="col-cash-money" class="text-xl font-black text-emerald-400 mt-0.5">S/ 0.00</div>
+          </div>
+          <div class="bg-zinc-950/70 rounded-2xl p-2.5 border border-zinc-800/60">
+            <div class="text-[11px] font-bold text-purple-300 uppercase">Yape (<span id="col-yape-count">0</span>)</div>
+            <div id="col-yape-money" class="text-xl font-black text-purple-400 mt-0.5">S/ 0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTONES GIGANTES DE COBRO RÁPIDO -->
+      <div class="flex-1 flex flex-col gap-3 min-h-[270px]">
+        <!-- Botón S/ 1.50 -->
+        <button onclick="addFare('normal')" class="btn-press flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 rounded-3xl p-4 flex items-center justify-between shadow-lg shadow-emerald-950/40 border border-emerald-400/30">
+          <div class="text-left">
+            <div class="text-xs font-black uppercase tracking-wider text-emerald-100/80">Pasaje General</div>
+            <div class="text-4xl font-black text-white mt-0.5">S/ 1.50</div>
+          </div>
+          <div class="bg-black/25 px-4 py-2.5 rounded-2xl text-right">
+            <div class="text-[10px] font-bold uppercase text-emerald-100">Cant.</div>
+            <div id="count-150" class="text-2xl font-black text-white">0</div>
+          </div>
+        </button>
+
+        <!-- Botón S/ 1.00 -->
+        <button onclick="addFare('medio')" class="btn-press flex-1 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 rounded-3xl p-4 flex items-center justify-between shadow-lg shadow-amber-950/40 border border-amber-300/40">
+          <div class="text-left">
+            <div class="text-xs font-black uppercase tracking-wider text-amber-950/80">Escolar / Medio</div>
+            <div class="text-4xl font-black text-zinc-950 mt-0.5">S/ 1.00</div>
+          </div>
+          <div class="bg-black/15 px-4 py-2.5 rounded-2xl text-right">
+            <div class="text-[10px] font-bold uppercase text-zinc-950">Cant.</div>
+            <div id="count-100" class="text-2xl font-black text-zinc-950">0</div>
+          </div>
+        </button>
+
+        <!-- Botón Yape S/ 1.50 -->
+        <button onclick="addFare('yape')" class="btn-press h-20 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 rounded-3xl px-5 flex items-center justify-between shadow-lg shadow-purple-950/40 border border-purple-400/30">
+          <div class="text-left">
+            <div class="text-[11px] font-black uppercase tracking-wider text-purple-100">Pago Digital</div>
+            <div class="text-2xl font-black text-white">YAPE S/ 1.50</div>
+          </div>
+          <span class="bg-white/15 text-white text-xs font-bold px-3 py-1.5 rounded-xl">+1 Yape</span>
+        </button>
+      </div>
+
+      <!-- Barra Inferior: Deshacer y Cerrar Vuelta -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="undoLastAction()" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-2xl font-bold text-sm text-rose-400 flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+          Deshacer
+        </button>
+        <button onclick="openCloseRoundModal()" class="btn-press h-14 bg-sky-600 hover:bg-sky-500 rounded-2xl font-black text-sm text-white flex items-center justify-center gap-1.5 shadow-lg shadow-sky-950/40">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Cerrar Vuelta
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 3. PANEL ADMINISTRADOR ==================== -->
+    <div id="view-admin" class="hidden flex-1 flex flex-col p-4 gap-3 overflow-hidden">
+      <!-- Header Admin -->
+      <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-2xl">
+        <div>
+          <h2 class="text-base font-black text-white tracking-tight">PANEL ADMINISTRADOR</h2>
+          <p class="text-[11px] text-emerald-400 font-semibold">● Sincronizado en la nube</p>
+        </div>
+        <button onclick="logout()" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-700">
+          Salir
+        </button>
+      </div>
+
+      <!-- Pestañas de Navegación Admin -->
+      <div class="grid grid-cols-3 gap-1.5 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
+        <button onclick="switchAdminTab('live')" id="tab-live" class="py-2 rounded-xl text-xs font-black bg-emerald-600 text-white">En Vivo</button>
+        <button onclick="switchAdminTab('history')" id="tab-history" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Vueltas</button>
+        <button onclick="switchAdminTab('users')" id="tab-users" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Usuarios</button>
+      </div>
+
+      <!-- TAB 1: RECAUDACIÓN EN VIVO -->
+      <div id="admin-panel-live" class="flex-1 overflow-y-auto space-y-3 pr-0.5">
+        <div class="bg-gradient-to-br from-emerald-950/60 to-zinc-900 border border-emerald-500/30 rounded-2xl p-4">
+          <div class="text-xs font-bold uppercase text-emerald-300">Recaudación Activa en Ruta</div>
+          <div id="admin-live-total" class="text-3xl font-black text-white mt-1">S/ 0.00</div>
+          <div class="flex gap-4 mt-2 text-xs text-zinc-300">
+            <span>Efectivo: <strong id="admin-live-cash" class="text-emerald-400">S/ 0.00</strong></span>
+            <span>Yape: <strong id="admin-live-yape" class="text-purple-400">S/ 0.00</strong></span>
+          </div>
+        </div>
+
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Unidades Trabajando Ahora</h3>
+        <div id="admin-live-list" class="space-y-2.5">
+          <p class="text-xs text-zinc-500 text-center py-6">Cargando unidades...</p>
+        </div>
+      </div>
+
+      <!-- TAB 2: HISTORIAL DE VUELTAS CERRADAS -->
+      <div id="admin-panel-history" class="hidden flex-1 overflow-y-auto space-y-2.5 pr-0.5">
+        <div id="admin-history-list" class="space-y-2.5">
+          <p class="text-xs text-zinc-500 text-center py-6">Aún no hay vueltas cerradas.</p>
+        </div>
+      </div>
+
+      <!-- TAB 3: GESTIÓN DE COBRADORES Y CLAVE MAESTRA -->
+      <div id="admin-panel-users" class="hidden flex-1 overflow-y-auto space-y-4 pr-0.5">
+        <!-- Crear Nuevo Cobrador -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-black uppercase text-emerald-400">+ Agregar Nuevo Cobrador</h3>
+          <input id="new-user-name" type="text" placeholder="Nombre (ej. Juan Pérez)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="new-user-unit" type="text" placeholder="Unidad (ej. Bus 01)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <input id="new-user-pin" type="tel" maxlength="4" placeholder="PIN (4 dígitos)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+          </div>
+          <button onclick="createCollector()" class="btn-press w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-2.5 rounded-xl">
+            Guardar Cobrador
+          </button>
+        </div>
+
+        <!-- Lista de Cobradores -->
+        <div>
+          <h3 class="text-xs font-bold uppercase text-zinc-400 mb-2 px-1">Cobradores Registrados</h3>
+          <div id="admin-users-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Cambiar PIN Admin -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+          <h3 class="text-xs font-black uppercase text-amber-400">Cambiar PIN Administrador</h3>
+          <div class="flex gap-2">
+            <input id="new-admin-pin" type="tel" maxlength="4" placeholder="Nuevo PIN (4 dígitos)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono">
+            <button onclick="updateAdminPin()" class="btn-press bg-amber-500 text-zinc-950 font-black text-xs px-4 rounded-xl">Actualizar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL CIERRE DE VUELTA ==================== -->
+    <div id="modal-round" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-[380px] p-5 space-y-4">
+        <h3 class="text-lg font-black text-white text-center">Resumen de Vuelta</h3>
+        <pre id="round-summary-text" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 text-xs text-zinc-200 font-mono whitespace-pre-wrap"></pre>
+        <div class="space-y-2">
+          <button onclick="copyRoundReport()" class="btn-press w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl text-sm">
+            Copiar Reporte para WhatsApp
+          </button>
+          <button onclick="confirmCloseRound()" class="btn-press w-full bg-sky-600 hover:bg-sky-500 text-white font-black py-3 rounded-2xl text-sm">
+            Finalizar Vuelta e Iniciar Siguiente
+          </button>
+          <button onclick="closeModal()" class="w-full text-zinc-400 text-xs font-bold py-2">
+            Volver sin cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== FIREBASE SDK + LÓGICA ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // TU CONFIGURACIÓN DE FIREBASE (control-de-pasajes)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDODmg_ngDT_t80CeMJGnHx...", // <-- Pega aquí tu apiKey completa de la captura 1 si la truncó, o cópiala directo de Firebase
+      authDomain: "control-de-pasajes.firebaseapp.com",
+      projectId: "control-de-pasajes",
+      storageBucket: "control-de-pasajes.firebasestorage.app",
+      messagingSenderId: "644835907587",
+      appId: "1:644835907587:web:5ef16cb943..." // <-- Pega aquí tu appId completo
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Estado Global
+    let pinBuffer = "";
+    let currentUser = null;
+    let currentSession = null;
+    let actionHistory = [];
+    let wakeLock = null;
+    let unsubLive = null;
+    let unsubHistory = null;
+    let unsubUsers = null;
+
+    // Inicializar PIN de Admin por defecto si no existe
+    async function initSystem() {
+      try {
+        const configRef = doc(db, "config", "security");
+        const snap = await getDoc(configRef);
+        if (!snap.exists()) {
+          await setDoc(configRef, { adminPin: "0000" });
+        }
+      } catch (e) {
+        console.error("Error conectando Firebase:", e);
+      }
+    }
+    initSystem();
+
+    // Pantalla siempre encendida (Wake Lock)
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById('wake-badge').classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('wake-badge').classList.add('hidden');
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (wakeLock !== null && document.visibilityState === 'visible') requestWakeLock();
+    });
+
+    // ==================== TECLADO PIN ====================
+    window.pressPin = (digit) => {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(verifyPin, 150);
+      }
+    };
+
+    window.backspacePin = () => {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    };
+
+    window.clearPin = () => {
+      pinBuffer = "";
+      document.getElementById('login-error').textContent = "";
+      updatePinDots();
+    };
+
+    function updatePinDots() {
+      const dots = document.getElementById('pin-dots').children;
+      for (let i = 0; i < 4; i++) {
+        if (i < pinBuffer.length) {
+          dots[i].classList.add('bg-emerald-400', 'border-emerald-400', 'scale-110');
+          dots[i].classList.remove('border-zinc-600');
+        } else {
+          dots[i].classList.remove('bg-emerald-400', 'border-emerald-400', 'scale-110');
+          dots[i].classList.add('border-zinc-600');
+        }
+      }
+    }
+
+    async function verifyPin() {
+      const errorEl = document.getElementById('login-error');
+      errorEl.textContent = "Verificando...";
+
+      try {
+        // 1. Verificar si es Admin
+        const configSnap = await getDoc(doc(db, "config", "security"));
+        const adminPin = configSnap.exists() ? configSnap.data().adminPin : "0000";
+
+        if (pinBuffer === adminPin) {
+          pinBuffer = "";
+          updatePinDots();
+          errorEl.textContent = "";
+          enterAdminMode();
+          return;
+        }
+
+        // 2. Verificar si es un Cobrador registrado
+        const usersSnap = await getDocs(collection(db, "collectors"));
+        let foundUser = null;
+        usersSnap.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data.pin === pinBuffer && data.active !== false) {
+            foundUser = { id: docSnap.id, ...data };
+          }
+        });
+
+        if (foundUser) {
+          pinBuffer = "";
+          updatePinDots();
+          errorEl.textContent = "";
+          enterCollectorMode(foundUser);
+        } else {
+          errorEl.textContent = "PIN incorrecto o usuario suspendido";
+          pinBuffer = "";
+          updatePinDots();
+        }
+      } catch (e) {
+        errorEl.textContent = "Sin conexión. Revisa internet o tus claves Firebase.";
+        pinBuffer = "";
+        updatePinDots();
+      }
+    }
+
+    // ==================== MODO COBRADOR ====================
+    async function enterCollectorMode(user) {
+      currentUser = user;
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-collector').classList.remove('hidden');
+
+      document.getElementById('col-unit').textContent = user.unit;
+      document.getElementById('col-name').textContent = user.name;
+      requestWakeLock();
+
+      // Cargar o crear sesión activa de este cobrador en la nube
+      const sessionRef = doc(db, "active_sessions", user.id);
+      const snap = await getDoc(sessionRef);
+
+      if (snap.exists()) {
+        currentSession = snap.data();
+      } else {
+        currentSession = {
+          userId: user.id,
+          userName: user.name,
+          unit: user.unit,
+          round: 1,
+          count150: 0,
+          count100: 0,
+          yapeCount: 0,
+          startedAt: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
+          updatedAt: Date.now()
+        };
+        await setDoc(sessionRef, currentSession);
+      }
+      actionHistory = [];
+      renderCollectorUI();
+    }
+
+    function renderCollectorUI() {
+      const c150 = currentSession.count150 || 0;
+      const c100 = currentSession.count100 || 0;
+      const yape = currentSession.yapeCount || 0;
+
+      const totalPax = c150 + c100;
+      const totalMoney = (c150 * 1.5) + (c100 * 1.0);
+      const yapeMoney = yape * 1.5;
+      const cashMoney = Math.max(0, totalMoney - yapeMoney);
+
+      document.getElementById('col-round-label').textContent = `Vuelta #${currentSession.round}`;
+      document.getElementById('col-total-pax').textContent = `${totalPax} pasajeros`;
+      document.getElementById('col-total-money').textContent = `S/ ${totalMoney.toFixed(2)}`;
+      document.getElementById('col-cash-money').textContent = `S/ ${cashMoney.toFixed(2)}`;
+      document.getElementById('col-yape-count').textContent = yape;
+      document.getElementById('col-yape-money').textContent = `S/ ${yapeMoney.toFixed(2)}`;
+      document.getElementById('count-150').textContent = c150;
+      document.getElementById('count-100').textContent = c100;
+    }
+
+    window.addFare = async (type) => {
+      if (navigator.vibrate) navigator.vibrate(35);
+
+      if (type === 'normal') {
+        currentSession.count150++;
+        actionHistory.push('normal');
+      } else if (type === 'medio') {
+        currentSession.count100++;
+        actionHistory.push('medio');
+      } else if (type === 'yape') {
+        // Yape convierte un pasaje de 1.50 (o suma uno si no había) a pago digital
+        if (currentSession.count150 <= currentSession.yapeCount) {
+          currentSession.count150++;
+          actionHistory.push('yape_plus_normal');
+        } else {
+          actionHistory.push('yape_only');
+        }
+        currentSession.yapeCount++;
+      }
+
+      currentSession.updatedAt = Date.now();
+      renderCollectorUI();
+      await syncSessionToCloud();
+    };
+
+    window.undoLastAction = async () => {
+      if (actionHistory.length === 0) return;
+      if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+
+      const last = actionHistory.pop();
+      if (last === 'normal' && currentSession.count150 > 0) {
+        currentSession.count150--;
+      } else if (last === 'medio' && currentSession.count100 > 0) {
+        currentSession.count100--;
+      } else if (last === 'yape_plus_normal') {
+        if (currentSession.yapeCount > 0) currentSession.yapeCount--;
+        if (currentSession.count150 > 0) currentSession.count150--;
+      } else if (last === 'yape_only') {
+        if (currentSession.yapeCount > 0) currentSession.yapeCount--;
+      }
+
+      currentSession.updatedAt = Date.now();
+      renderCollectorUI();
+      await syncSessionToCloud();
+    };
+
+    async function syncSessionToCloud() {
+      const dot = document.getElementById('sync-dot');
+      dot.classList.replace('bg-emerald-400', 'bg-amber-400');
+      try {
+        await setDoc(doc(db, "active_sessions", currentUser.id), currentSession);
+        dot.classList.replace('bg-amber-400', 'bg-emerald-400');
+      } catch (e) {
+        dot.classList.replace('bg-amber-400', 'bg-rose-500');
+      }
+    }
+
+    // ==================== CIERRE DE VUELTA ====================
+    function buildReportText() {
+      const c150 = currentSession.count150;
+      const c100 = currentSession.count100;
+      const yape = currentSession.yapeCount;
+      const totalMoney = (c150 * 1.5) + (c100 * 1.0);
+      const yapeMoney = yape * 1.5;
+      const cashMoney = Math.max(0, totalMoney - yapeMoney);
+      const now = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+
+      return `🚌 *REPORTE VUELTA #${currentSession.round}*
+Unidad: ${currentSession.unit} (${currentSession.userName})
+Hora: ${currentSession.startedAt} - ${now}
+-------------------------
+• Pasaje S/ 1.50: ${c150} (S/ ${(c150 * 1.5).toFixed(2)})
+• Escolar S/ 1.00: ${c100} (S/ ${(c100 * 1.0).toFixed(2)})
+• Total Pasajeros: ${c150 + c100}
+-------------------------
+💵 *Efectivo:* S/ ${cashMoney.toFixed(2)}
+📱 *Yape (${yape}):* S/ ${yapeMoney.toFixed(2)}
+💰 *TOTAL VUELTA:* S/ ${totalMoney.toFixed(2)}`;
+    }
+
+    window.openCloseRoundModal = () => {
+      document.getElementById('round-summary-text').textContent = buildReportText();
+      document.getElementById('modal-round').classList.remove('hidden');
+    };
+
+    window.closeModal = () => {
+      document.getElementById('modal-round').classList.add('hidden');
+    };
+
+    window.copyRoundReport = () => {
+      navigator.clipboard.writeText(buildReportText());
+      alert("Reporte copiado. Listo para pegar en WhatsApp.");
+    };
+
+    window.confirmCloseRound = async () => {
+      const c150 = currentSession.count150;
+      const c100 = currentSession.count100;
+      const yape = currentSession.yapeCount;
+      const totalMoney = (c150 * 1.5) + (c100 * 1.0);
+      const yapeMoney = yape * 1.5;
+      const cashMoney = Math.max(0, totalMoney - yapeMoney);
+
+      // Guardar vuelta en el historial para el Administrador
+      await addDoc(collection(db, "completed_rounds"), {
+        userId: currentUser.id,
+        userName: currentUser.name,
+        unit: currentUser.unit,
+        round: currentSession.round,
+        count150: c150,
+        count100: c100,
+        yapeCount: yape,
+        cashMoney,
+        yapeMoney,
+        totalMoney,
+        reportText: buildReportText(),
+        closedAt: Date.now(),
+        closedTimeStr: new Date().toLocaleString('es-PE')
+      });
+
+      // Reiniciar contadores para la siguiente vuelta
+      currentSession.round += 1;
+      currentSession.count150 = 0;
+      currentSession.count100 = 0;
+      currentSession.yapeCount = 0;
+      currentSession.startedAt = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      currentSession.updatedAt = Date.now();
+      actionHistory = [];
+
+      await syncSessionToCloud();
+      renderCollectorUI();
+      closeModal();
+    };
+
+    // ==================== MODO ADMINISTRADOR ====================
+    function enterAdminMode() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-admin').classList.remove('hidden');
+      switchAdminTab('live');
+      listenAdminData();
+    }
+
+    window.switchAdminTab = (tab) => {
+      ['live', 'history', 'users'].forEach(t => {
+        document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = "py-2 rounded-xl text-xs font-black bg-emerald-600 text-white";
+        } else {
+          btn.className = "py-2 rounded-xl text-xs font-bold text-zinc-400";
+        }
+      });
+    };
+
+    function listenAdminData() {
+      // 1. Escuchar unidades en vivo
+      unsubLive = onSnapshot(collection(db, "active_sessions"), (snap) => {
+        let globalTotal = 0, globalCash = 0, globalYape = 0;
+        const listEl = document.getElementById('admin-live-list');
+        listEl.innerHTML = "";
+
+        if (snap.empty) {
+          listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Ninguna unidad conectada aún.</p>`;
+        }
+
+        snap.forEach((docSnap) => {
+          const s = docSnap.data();
+          const total = (s.count150 * 1.5) + (s.count100 * 1.0);
+          const yape = s.yapeCount * 1.5;
+          const cash = Math.max(0, total - yape);
+
+          globalTotal += total;
+          globalCash += cash;
+          globalYape += yape;
+
+          listEl.innerHTML += `
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+              <div class="flex justify-between items-center">
+                <div>
+                  <span class="bg-emerald-500/20 text-emerald-400 text-[11px] font-black px-2 py-0.5 rounded">${s.unit}</span>
+                  <span class="text-sm font-bold text-white ml-1.5">${s.userName}</span>
+                </div>
+                <span class="text-xs font-bold text-zinc-400">Vuelta #${s.round}</span>
+              </div>
+              <div class="flex justify-between items-baseline mt-2.5 pt-2 border-t border-zinc-800/80">
+                <div class="text-xs text-zinc-400">
+                  Efect: <strong class="text-emerald-400">S/ ${cash.toFixed(2)}</strong> • Yape: <strong class="text-purple-400">S/ ${yape.toFixed(2)}</strong>
+                </div>
+                <div class="text-lg font-black text-white">S/ ${total.toFixed(2)}</div>
+              </div>
+            </div>
+          `;
+        });
+
+        document.getElementById('admin-live-total').textContent = `S/ ${globalTotal.toFixed(2)}`;
+        document.getElementById('admin-live-cash').textContent = `S/ ${globalCash.toFixed(2)}`;
+        document.getElementById('admin-live-yape').textContent = `S/ ${globalYape.toFixed(2)}`;
+      });
+
+      // 2. Escuchar historial de vueltas cerradas
+      const qHist = query(collection(db, "completed_rounds"), orderBy("closedAt", "desc"));
+      unsubHistory = onSnapshot(qHist, (snap) => {
+        const histEl = document.getElementById('admin-history-list');
+        histEl.innerHTML = "";
+        if (snap.empty) {
+          histEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Aún no hay vueltas cerradas.</p>`;
+          return;
+        }
+        snap.forEach((docSnap) => {
+          const r = docSnap.data();
+          const encodedReport = encodeURIComponent(r.reportText || "");
+          histEl.innerHTML += `
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-black text-sky-400">${r.unit} • Vuelta #${r.round}</span>
+                <span class="text-[11px] text-zinc-500">${r.closedTimeStr || ''}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-zinc-300">${r.userName} (${r.count150 + r.count100} pax)</span>
+                <span class="text-base font-black text-white">S/ ${r.totalMoney.toFixed(2)}</span>
+              </div>
+              <button onclick="copySavedReport('${encodedReport}')" class="w-full bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 py-1.5 rounded-xl">
+                Copiar Reporte
+              </button>
+            </div>
+          `;
+        });
+      });
+
+      // 3. Escuchar usuarios registrados
+      unsubUsers = onSnapshot(collection(db, "collectors"), (snap) => {
+        const usersEl = document.getElementById('admin-users-list');
+        usersEl.innerHTML = "";
+        if (snap.empty) {
+          usersEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-3">No hay cobradores creados.</p>`;
+          return;
+        }
+        snap.forEach((docSnap) => {
+          const u = docSnap.data();
+          const isActive = u.active !== false;
+          usersEl.innerHTML += `
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-white">${u.name} <span class="text-xs text-emerald-400 font-semibold">(${u.unit})</span></div>
+                <div class="text-xs text-zinc-400 font-mono">PIN: <strong class="text-white">${u.pin}</strong> • ${isActive ? '<span class="text-emerald-400">Activo</span>' : '<span class="text-rose-400">Suspendido</span>'}</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="toggleUser('${docSnap.id}', ${isActive})" class="bg-zinc-800 text-xs font-bold px-2.5 py-1.5 rounded-lg text-amber-400">
+                  ${isActive ? 'Pausar' : 'Activar'}
+                </button>
+                <button onclick="deleteUser('${docSnap.id}')" class="bg-rose-950/60 text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-400">
+                  Borrar
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      });
+    }
+
+    window.copySavedReport = (encoded) => {
+      navigator.clipboard.writeText(decodeURIComponent(encoded));
+      alert("Reporte copiado.");
+    };
+
+    window.createCollector = async () => {
+      const name = document.getElementById('new-user-name').value.trim();
+      const unit = document.getElementById('new-user-unit').value.trim();
+      const pin = document.getElementById('new-user-pin').value.trim();
+
+      if (!name || !unit || !/^\d{4}$/.test(pin)) {
+        alert("Completa nombre, unidad y un PIN de exactamente 4 números.");
+        return;
+      }
+
+      await addDoc(collection(db, "collectors"), {
+        name,
+        unit,
+        pin,
+        active: true,
+        createdAt: Date.now()
+      });
+
+      document.getElementById('new-user-name').value = "";
+      document.getElementById('new-user-unit').value = "";
+      document.getElementById('new-user-pin').value = "";
+      alert(`Cobrador ${name} creado con PIN ${pin}`);
+    };
+
+    window.toggleUser = async (id, currentStatus) => {
+      await updateDoc(doc(db, "collectors", id), { active: !currentStatus });
+    };
+
+    window.deleteUser = async (id) => {
+      if (confirm("¿Eliminar este cobrador permanentemente?")) {
+        await deleteDoc(doc(db, "collectors", id));
+      }
+    };
+
+    window.updateAdminPin = async () => {
+      const newPin = document.getElementById('new-admin-pin').value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        alert("El PIN debe tener 4 números.");
+        return;
+      }
+      await setDoc(doc(db, "config", "security"), { adminPin: newPin });
+      document.getElementById('new-admin-pin').value = "";
+      alert("PIN de Administrador actualizado.");
+    };
+
+    // ==================== SALIR ====================
+    window.logout = () => {
+      if (unsubLive) unsubLive();
+      if (unsubHistory) unsubHistory();
+      if (unsubUsers) unsubUsers();
+      currentUser = null;
+      currentSession = null;
+      document.getElementById('view-collector').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+    };
+  </script>
+
+  <!-- Registro del Service Worker (Modo App Instalable) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
