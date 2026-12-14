@@ -1,0 +1,18 @@
+{
+  "name": "Control de Pasajes Pro",
+  "short_name": "Pasajes Pro",
+  "description": "Sistema profesional de cobro de pasajes y control de flota",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3448/3448339.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
