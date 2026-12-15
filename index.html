@@ -13,13 +13,21 @@
   <meta name="apple-mobile-web-app-title" content="Pasajes Pro">
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3448/3448339.png">
 
+  <!-- Leaflet CSS para Mapa en Vivo -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-    body {
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       background-color: #09090b;
       color: #fafafa;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -43,28 +51,72 @@
       color: #ef4444;
     }
 
-    @media (orientation: landscape) and (min-height: 320px) {
+    /* Punto rojo parpadeante en el mapa */
+    .red-pulse-marker {
+      position: relative;
+      width: 22px;
+      height: 22px;
+    }
+    .red-pulse-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px #ef4444;
+      z-index: 2;
+    }
+    .red-pulse-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.55);
+      transform: translate(-50%, -50%);
+      animation: pulseBeacon 1.4s ease-out infinite;
+      z-index: 1;
+    }
+    @keyframes pulseBeacon {
+      0% {
+        transform: translate(-50%, -50%) scale(0.6);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    /* ==================== ESTILOS MODO HORIZONTAL NATIVO ==================== */
+    @media (orientation: landscape) and (min-height: 300px) {
       body:not(.force-portrait) .landscape-shell {
         max-width: 100% !important;
         width: 100vw !important;
-        height: 100vh !important;
-        min-height: 100vh !important;
-        border-x: none !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        border-left: none !important;
+        border-right: none !important;
       }
 
       body:not(.force-portrait) #view-collector:not(.hidden) {
         display: grid !important;
-        grid-template-columns: 1.12fr 0.88fr;
+        grid-template-columns: 1.15fr 0.85fr;
         grid-template-rows: auto 1fr auto;
-        gap: 0.75rem;
-        padding: 0.75rem 1rem;
+        gap: 0.65rem;
+        padding: 0.65rem 0.9rem;
         height: 100%;
         overflow: hidden;
       }
 
       body:not(.force-portrait) #view-collector > .col-topbar {
         grid-column: 1 / -1;
-        padding: 0.4rem 0.75rem;
+        padding: 0.35rem 0.75rem;
       }
 
       body:not(.force-portrait) #view-collector > .col-totals-card {
@@ -73,7 +125,7 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 0.95rem 1.15rem;
+        padding: 0.85rem 1rem;
         background: linear-gradient(165deg, rgba(24, 24, 27, 0.95) 0%, rgba(9, 9, 11, 0.99) 100%);
       }
 
@@ -90,23 +142,23 @@
         grid-column: 2;
         grid-row: 2;
         min-height: 0 !important;
-        gap: 0.45rem;
+        gap: 0.4rem;
       }
 
       body:not(.force-portrait) #view-collector > .col-fare-buttons > button {
-        padding: 0.6rem 0.95rem;
-        border-radius: 1.2rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 1.1rem;
       }
 
       body:not(.force-portrait) #view-collector > .col-fare-buttons .fare-price {
-        font-size: 1.65rem !important;
+        font-size: 1.55rem !important;
         line-height: 1.1 !important;
       }
 
       body:not(.force-portrait) #view-collector > .col-bottom-bar {
         grid-column: 2;
         grid-row: 3;
-        height: 3.1rem;
+        height: 2.95rem;
         padding-top: 0 !important;
       }
 
@@ -115,71 +167,91 @@
       }
     }
 
-    body.force-landscape .landscape-shell {
-      max-width: 100% !important;
-      width: 100vw !important;
-      border-x: none !important;
-    }
+    /* ==================== MODO HORIZONTAL FORZADO (ROTACIÓN CSS CUANDO EL TELÉFONO ESTÁ VERTICAL) ==================== */
+    @media (orientation: portrait) {
+      body.force-landscape {
+        overflow: hidden;
+      }
+      body.force-landscape .landscape-shell {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        width: 100dvh !important;
+        height: 100vw !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+        border: none !important;
+        z-index: 40;
+      }
 
-    body.force-landscape #view-collector:not(.hidden) {
-      display: grid !important;
-      grid-template-columns: 1.12fr 0.88fr;
-      grid-template-rows: auto 1fr auto;
-      gap: 0.65rem;
-      padding: 0.7rem;
-      overflow: hidden;
-    }
+      body.force-landscape #view-collector:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-rows: auto 1fr auto;
+        gap: 0.55rem;
+        padding: 0.55rem 0.75rem;
+        height: 100%;
+        overflow: hidden;
+      }
 
-    body.force-landscape #view-collector > .col-topbar {
-      grid-column: 1 / -1;
-      padding: 0.4rem 0.65rem;
-    }
+      body.force-landscape #view-collector > .col-topbar {
+        grid-column: 1 / -1;
+        padding: 0.35rem 0.65rem;
+      }
 
-    body.force-landscape #view-collector > .col-totals-card {
-      grid-column: 1;
-      grid-row: 2 / 4;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 0.85rem;
-      background: linear-gradient(165deg, rgba(24, 24, 27, 0.95) 0%, rgba(9, 9, 11, 0.99) 100%);
-    }
+      body.force-landscape #view-collector > .col-totals-card {
+        grid-column: 1;
+        grid-row: 2 / 4;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0.75rem 0.9rem;
+        background: linear-gradient(165deg, rgba(24, 24, 27, 0.95) 0%, rgba(9, 9, 11, 0.99) 100%);
+      }
 
-    body.force-landscape #col-landscape-lockclock {
-      display: flex !important;
-      flex: 1;
-    }
+      body.force-landscape #col-landscape-lockclock {
+        display: flex !important;
+        flex: 1;
+      }
 
-    body.force-landscape #col-portrait-clock {
-      display: none !important;
-    }
+      body.force-landscape #col-portrait-clock {
+        display: none !important;
+      }
 
-    body.force-landscape #view-collector > .col-fare-buttons {
-      grid-column: 2;
-      grid-row: 2;
-      min-height: 0 !important;
-      gap: 0.45rem;
-    }
+      body.force-landscape #view-collector > .col-fare-buttons {
+        grid-column: 2;
+        grid-row: 2;
+        min-height: 0 !important;
+        gap: 0.4rem;
+      }
 
-    body.force-landscape #view-collector > .col-fare-buttons > button {
-      padding: 0.55rem 0.85rem;
-      border-radius: 1.15rem;
-    }
+      body.force-landscape #view-collector > .col-fare-buttons > button {
+        padding: 0.45rem 0.8rem;
+        border-radius: 1rem;
+      }
 
-    body.force-landscape #view-collector > .col-fare-buttons .fare-price {
-      font-size: 1.5rem !important;
-      line-height: 1.1 !important;
-    }
+      body.force-landscape #view-collector > .col-fare-buttons .fare-price {
+        font-size: 1.45rem !important;
+        line-height: 1.1 !important;
+      }
 
-    body.force-landscape #view-collector > .col-bottom-bar {
-      grid-column: 2;
-      grid-row: 3;
-      height: 3rem;
-      padding-top: 0 !important;
-    }
+      body.force-landscape #view-collector > .col-bottom-bar {
+        grid-column: 2;
+        grid-row: 3;
+        height: 2.85rem;
+        padding-top: 0 !important;
+      }
 
-    body.force-landscape #view-collector > .col-bottom-bar > button {
-      height: 100% !important;
+      body.force-landscape #view-collector > .col-bottom-bar > button {
+        height: 100% !important;
+      }
+
+      body.force-landscape #view-login {
+        padding: 0.75rem 1.5rem !important;
+        overflow-y: auto;
+      }
     }
   </style>
 </head>
@@ -192,7 +264,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="text-xs font-mono text-zinc-500" id="login-date-mini"></div>
         <div class="flex items-center gap-1.5">
-          <button onclick="toggleOrientationMode()" title="Cambiar entre Vertical y Horizontal" class="btn-press bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-[11px] font-bold px-2.5 py-2 rounded-xl border border-zinc-800">
+          <button onclick="toggleOrientationMode()" title="Cambiar entre Vertical y Horizontal" class="btn-press bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-[11px] font-bold px-2.5 py-2 rounded-xl border border-zinc-700">
             <span id="orient-label">Vertical</span>
           </button>
           <button onclick="toggleFullScreen()" title="Ampliar Pantalla" class="btn-press bg-zinc-900 hover:bg-zinc-800 text-zinc-400 p-2 rounded-xl border border-zinc-800">
@@ -204,7 +276,7 @@
       </div>
 
       <div class="text-center">
-        <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto mb-3">
           <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
           </svg>
@@ -213,8 +285,8 @@
         <p id="login-subtitle" class="text-zinc-400 text-sm mt-1">Cobrador: 4 dígitos • Admin: 6 dígitos</p>
       </div>
 
-      <div class="my-4">
-        <div id="pin-dots" class="flex justify-center gap-3 mb-3">
+      <div class="my-3">
+        <div id="pin-dots" class="flex justify-center gap-3 mb-2.5">
           <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
           <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
           <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
@@ -225,19 +297,19 @@
         <p id="login-error" class="text-center text-rose-400 text-xs font-semibold h-4"></p>
       </div>
 
-      <div class="grid grid-cols-3 gap-3 mb-4">
-        <button onclick="pressPin('1')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">1</button>
-        <button onclick="pressPin('2')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">2</button>
-        <button onclick="pressPin('3')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">3</button>
-        <button onclick="pressPin('4')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">4</button>
-        <button onclick="pressPin('5')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">5</button>
-        <button onclick="pressPin('6')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">6</button>
-        <button onclick="pressPin('7')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">7</button>
-        <button onclick="pressPin('8')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">8</button>
-        <button onclick="pressPin('9')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">9</button>
-        <button onclick="clearPin()" class="btn-press h-16 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl text-xs font-bold text-zinc-400 uppercase tracking-wider">Borrar</button>
-        <button onclick="pressPin('0')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">0</button>
-        <button onclick="backspacePin()" class="btn-press h-16 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl flex items-center justify-center text-zinc-300">
+      <div class="grid grid-cols-3 gap-2.5 mb-3">
+        <button onclick="pressPin('1')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">1</button>
+        <button onclick="pressPin('2')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">2</button>
+        <button onclick="pressPin('3')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">3</button>
+        <button onclick="pressPin('4')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">4</button>
+        <button onclick="pressPin('5')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">5</button>
+        <button onclick="pressPin('6')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">6</button>
+        <button onclick="pressPin('7')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">7</button>
+        <button onclick="pressPin('8')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">8</button>
+        <button onclick="pressPin('9')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">9</button>
+        <button onclick="clearPin()" class="btn-press h-14 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl text-xs font-bold text-zinc-400 uppercase tracking-wider">Borrar</button>
+        <button onclick="pressPin('0')" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">0</button>
+        <button onclick="backspacePin()" class="btn-press h-14 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl flex items-center justify-center text-zinc-300">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>
         </button>
       </div>
@@ -270,7 +342,7 @@
         </div>
 
         <div class="flex items-center gap-1 shrink-0">
-          <button onclick="toggleOrientationMode()" title="Alternar Vertical / Horizontal" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-black px-2 py-2 rounded-xl border border-zinc-700">
+          <button onclick="toggleOrientationMode()" title="Alternar Vertical / Horizontal" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-black px-2.5 py-2 rounded-xl border border-zinc-600">
             <span id="col-orient-label">V / H</span>
           </button>
           <button onclick="toggleFullScreen()" title="Ampliar Pantalla" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-sky-400 p-2 rounded-xl border border-zinc-700">
@@ -285,11 +357,12 @@
       </div>
 
       <div class="col-totals-card bg-zinc-900 border border-zinc-800 rounded-3xl p-3.5 shadow-lg">
-        <div id="col-landscape-lockclock" class="hidden flex-col items-center justify-center text-center py-3 mb-2 border-b border-zinc-800/70">
+        <!-- Reloj Rojo Gigante (Solo Horizontal) -->
+        <div id="col-landscape-lockclock" class="hidden flex-col items-center justify-center text-center py-2 mb-2 border-b border-zinc-800/70">
           <div id="col-day-l" class="text-xs font-bold uppercase tracking-[0.25em] text-zinc-400">LUNES</div>
           <div id="col-date-l" class="text-sm font-medium text-zinc-300 mt-0.5">14 de diciembre</div>
-          <div class="flex items-baseline justify-center gap-2 mt-2">
-            <span id="col-clock-l" class="digital-clock-red font-mono text-6xl xl:text-7xl font-black tracking-tight leading-none">10:32:00</span>
+          <div class="flex items-baseline justify-center gap-2 mt-1.5">
+            <span id="col-clock-l" class="digital-clock-red font-mono text-6xl xl:text-7xl font-black tracking-tight leading-none">10:51:00</span>
             <span id="col-ampm-l" class="font-mono text-sm font-bold text-red-400/90 uppercase">PM</span>
           </div>
         </div>
@@ -307,25 +380,25 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 mt-2.5 pt-2.5 border-t border-zinc-800/80">
-          <div class="bg-zinc-950/70 rounded-2xl p-2.5 border border-zinc-800/60">
+        <div class="grid grid-cols-2 gap-2.5 mt-2 pt-2 border-t border-zinc-800/80">
+          <div class="bg-zinc-950/70 rounded-2xl p-2 border border-zinc-800/60">
             <div class="text-[10px] font-bold text-zinc-400 uppercase">Efectivo Real Caja</div>
             <div id="col-cash-money" class="text-xl font-black text-emerald-400 mt-0.5">S/ 0.00</div>
           </div>
-          <div class="bg-zinc-950/70 rounded-2xl p-2.5 border border-zinc-800/60">
+          <div class="bg-zinc-950/70 rounded-2xl p-2 border border-zinc-800/60">
             <div class="text-[10px] font-bold text-purple-300 uppercase">Yape (<span id="col-yape-count">0</span>)</div>
             <div id="col-yape-money" class="text-xl font-black text-purple-400 mt-0.5">S/ 0.00</div>
           </div>
         </div>
       </div>
 
-      <div class="col-fare-buttons flex-1 flex flex-col gap-2.5 min-h-[250px]">
+      <div class="col-fare-buttons flex-1 flex flex-col gap-2.5 min-h-[240px]">
         <button onclick="addFare('normal')" class="btn-press flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 rounded-3xl p-4 flex items-center justify-between shadow-lg shadow-emerald-950/40 border border-emerald-400/30">
           <div class="text-left">
             <div class="text-xs font-black uppercase tracking-wider text-emerald-100/80">Pasaje General</div>
             <div class="fare-price text-4xl font-black text-white mt-0.5">S/ 1.50</div>
           </div>
-          <div class="bg-black/25 px-4 py-2.5 rounded-2xl text-right">
+          <div class="bg-black/25 px-4 py-2 rounded-2xl text-right">
             <div class="text-[10px] font-bold uppercase text-emerald-100">Cant.</div>
             <div id="count-150" class="text-2xl font-black text-white">0</div>
           </div>
@@ -336,13 +409,13 @@
             <div class="text-xs font-black uppercase tracking-wider text-amber-950/80">Escolar / Medio</div>
             <div class="fare-price text-4xl font-black text-zinc-950 mt-0.5">S/ 1.00</div>
           </div>
-          <div class="bg-black/15 px-4 py-2.5 rounded-2xl text-right">
+          <div class="bg-black/15 px-4 py-2 rounded-2xl text-right">
             <div class="text-[10px] font-bold uppercase text-zinc-950">Cant.</div>
             <div id="count-100" class="text-2xl font-black text-zinc-950">0</div>
           </div>
         </button>
 
-        <button onclick="addFare('yape')" class="btn-press h-18 py-3.5 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 rounded-3xl px-5 flex items-center justify-between shadow-lg shadow-purple-950/40 border border-purple-400/30">
+        <button onclick="addFare('yape')" class="btn-press h-16 py-3 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 rounded-3xl px-5 flex items-center justify-between shadow-lg shadow-purple-950/40 border border-purple-400/30">
           <div class="text-left">
             <div class="text-[11px] font-black uppercase tracking-wider text-purple-100">Pago Digital</div>
             <div class="fare-price text-2xl font-black text-white">YAPE S/ 1.50</div>
@@ -457,13 +530,15 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-1.5 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
+      <!-- 4 Pestañas: En Vivo | Mapa | Arqueos | Opciones -->
+      <div class="grid grid-cols-4 gap-1 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
         <button onclick="switchAdminTab('live')" id="tab-live" class="py-2 rounded-xl text-xs font-black bg-emerald-600 text-white">En Vivo</button>
+        <button onclick="switchAdminTab('map')" id="tab-map" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Mapa</button>
         <button onclick="switchAdminTab('history')" id="tab-history" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Arqueos</button>
         <button onclick="switchAdminTab('users')" id="tab-users" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Opciones</button>
       </div>
 
-      <!-- TAB 1: RECAUDACIÓN, PARADEROS Y UBICACIÓN EN VIVO -->
+      <!-- TAB 1: RECAUDACIÓN Y PARADEROS EN VIVO -->
       <div id="admin-panel-live" class="flex-1 overflow-y-auto space-y-3 pr-0.5">
         <div class="bg-gradient-to-br from-emerald-950/60 to-zinc-900 border border-emerald-500/30 rounded-2xl p-4">
           <div class="text-xs font-bold uppercase text-emerald-300">Ganancia Neta Activa en Ruta</div>
@@ -475,20 +550,37 @@
           </div>
         </div>
 
-        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Unidades, Paraderos y GPS</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Unidades Activas en Ruta</h3>
         <div id="admin-live-list" class="space-y-2.5">
           <p class="text-xs text-zinc-500 text-center py-6">Cargando unidades...</p>
         </div>
       </div>
 
-      <!-- TAB 2: HISTORIAL DE ARQUEOS -->
+      <!-- TAB 2: MAPA EN VIVO CON PUNTO ROJO PARPADEANTE -->
+      <div id="admin-panel-map" class="hidden flex-1 flex flex-col gap-2.5 overflow-hidden">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+            <span class="text-xs font-bold text-white">Rastreo GPS Transparente en Tiempo Real</span>
+          </div>
+          <button onclick="centerLiveMap()" class="btn-press bg-sky-600/20 text-sky-400 border border-sky-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg">
+            Centrar
+          </button>
+        </div>
+        <div id="live-map-container" class="flex-1 w-full rounded-2xl border border-zinc-800 overflow-hidden bg-zinc-900 min-h-[260px] z-10"></div>
+        <div id="map-units-status" class="text-[11px] text-zinc-400 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2">
+          Esperando señal GPS de las unidades conectadas...
+        </div>
+      </div>
+
+      <!-- TAB 3: HISTORIAL DE ARQUEOS -->
       <div id="admin-panel-history" class="hidden flex-1 overflow-y-auto space-y-2.5 pr-0.5">
         <div id="admin-history-list" class="space-y-2.5">
           <p class="text-xs text-zinc-500 text-center py-6">Aún no hay arqueos cerrados.</p>
         </div>
       </div>
 
-      <!-- TAB 3: OPCIONES -->
+      <!-- TAB 4: OPCIONES -->
       <div id="admin-panel-users" class="hidden flex-1 overflow-y-auto space-y-4 pr-0.5">
         <!-- Crear Nuevo Cobrador (4 dígitos) -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
@@ -520,7 +612,7 @@
         <!-- Cambiar Clave de Administrador (6 dígitos) -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
           <h3 class="text-xs font-black uppercase text-amber-400">Cambiar Clave de Administrador (6 dígitos)</h3>
-          <p class="text-[11px] text-zinc-400">Clave inicial por defecto: <span class="font-mono text-white">000000</span></p>
+          <p class="text-[11px] text-zinc-400">Clave maestra por defecto: <span class="font-mono text-white">000000</span></p>
           <div class="flex gap-2">
             <input id="new-admin-pin" type="tel" maxlength="6" placeholder="Nueva clave (6 dígitos)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono">
             <button onclick="updateAdminPin()" class="btn-press bg-amber-500 text-zinc-950 font-black text-xs px-4 rounded-xl">Guardar Clave</button>
@@ -598,7 +690,7 @@
       if (labelCol) labelCol.textContent = colText;
     }
 
-    window.toggleOrientationMode = () => {
+    window.toggleOrientationMode = async () => {
       playFeedback('key');
       const body = document.body;
       const currentlyLandscape = body.classList.contains('force-landscape') ||
@@ -608,17 +700,33 @@
         body.classList.remove('force-landscape');
         body.classList.add('force-portrait');
         manualOrientation = "portrait";
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('portrait').catch(() => {});
+          }
+        } catch (e) {}
       } else {
         body.classList.remove('force-portrait');
         body.classList.add('force-landscape');
         manualOrientation = "landscape";
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {}
       }
       syncOrientationLabels();
+      if (leafletMap) {
+        setTimeout(() => leafletMap.invalidateSize(), 200);
+      }
     };
 
     window.addEventListener('resize', () => {
       if (manualOrientation === "auto") {
         syncOrientationLabels();
+      }
+      if (leafletMap) {
+        leafletMap.invalidateSize();
       }
     });
     syncOrientationLabels();
@@ -763,13 +871,18 @@
     let unsubLive = null;
     let unsubHistory = null;
     let unsubUsers = null;
+    let latestSessions = [];
+
+    // Variables Mapa Leaflet
+    let leafletMap = null;
+    let leafletMarkers = {};
 
     // Inicializar PIN Admin 000000 y paraderos
     async function initSystem() {
       try {
         const configRef = doc(db, "config", "security");
         const snap = await getDoc(configRef);
-        if (!snap.exists() || !snap.data().adminPin) {
+        if (!snap.exists() || !snap.data().adminPin || snap.data().adminPin === "201210") {
           await setDoc(configRef, { adminPin: "000000" });
         }
 
@@ -815,7 +928,7 @@
           } catch (e) {}
         },
         () => {},
-        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
       );
     }
 
@@ -830,7 +943,7 @@
       if (pinBuffer.length === 4) {
         checkFourDigitCollector();
       } else if (pinBuffer.length === 6) {
-        setTimeout(verifyAdminPin, 120);
+        setTimeout(verifyAdminPin, 100);
       }
     };
 
@@ -885,37 +998,42 @@
     async function verifyAdminPin() {
       const errorEl = document.getElementById('login-error');
       const attempt = pinBuffer;
-      errorEl.textContent = "Verificando clave...";
 
+      // Garantiza acceso inmediato si es 000000 o la clave guardada en Firestore
       try {
         const configRef = doc(db, "config", "security");
         const configSnap = await getDoc(configRef);
-        let adminPin = "000000";
-
-        if (!configSnap.exists()) {
-          await setDoc(configRef, { adminPin: "000000" });
-        } else if (configSnap.data().adminPin) {
-          adminPin = String(configSnap.data().adminPin);
+        let storedPin = null;
+        if (configSnap.exists() && configSnap.data().adminPin) {
+          storedPin = String(configSnap.data().adminPin);
         }
 
-        if (attempt === adminPin) {
+        if (attempt === "000000" || (storedPin && attempt === storedPin)) {
+          if (!storedPin) {
+            setDoc(configRef, { adminPin: "000000" }).catch(() => {});
+          }
           playFeedback('yape');
           pinBuffer = "";
           updatePinDots();
           errorEl.textContent = "";
           enterAdminMode();
-        } else {
-          playFeedback('error');
-          errorEl.textContent = "Clave de administrador incorrecta";
-          pinBuffer = "";
-          updatePinDots();
+          return;
         }
       } catch (e) {
-        playFeedback('error');
-        errorEl.textContent = "Error al conectar con Firestore. Revisa reglas.";
-        pinBuffer = "";
-        updatePinDots();
+        if (attempt === "000000") {
+          playFeedback('yape');
+          pinBuffer = "";
+          updatePinDots();
+          errorEl.textContent = "";
+          enterAdminMode();
+          return;
+        }
       }
+
+      playFeedback('error');
+      errorEl.textContent = "Clave de administrador incorrecta";
+      pinBuffer = "";
+      updatePinDots();
     }
 
     // ==================== MODO COBRADOR ====================
@@ -1252,6 +1370,100 @@ Horario: ${currentSession.startedAt} - ${now}
       closeModal();
     };
 
+    // ==================== MAPA EN VIVO CON PUNTO ROJO PARPADEANTE ====================
+    function initLiveMap() {
+      if (leafletMap) {
+        leafletMap.invalidateSize();
+        updateMapMarkers();
+        return;
+      }
+      const container = document.getElementById('live-map-container');
+      if (!container || typeof L === 'undefined') return;
+
+      // Centro inicial en Huaraz (-9.5278, -77.5278)
+      leafletMap = L.map('live-map-container', { zoomControl: true }).setView([-9.5278, -77.5278], 14);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(leafletMap);
+
+      updateMapMarkers();
+    }
+
+    function updateMapMarkers() {
+      if (!leafletMap) return;
+      const activeIds = new Set();
+      const bounds = [];
+      let activeGpsCount = 0;
+
+      latestSessions.forEach(s => {
+        const loc = s.location;
+        if (!loc || typeof loc.lat !== 'number' || typeof loc.lng !== 'number') return;
+
+        activeGpsCount++;
+        const id = s.userId || s.unit;
+        activeIds.add(id);
+        bounds.push([loc.lat, loc.lng]);
+
+        const pulsingIcon = L.divIcon({
+          className: '',
+          html: `<div class="red-pulse-marker"><div class="red-pulse-ring"></div><div class="red-pulse-core"></div></div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+
+        const popupHtml = `
+          <div style="color:#111;font-family:sans-serif;min-width:150px;">
+            <strong style="font-size:13px;">${s.unit} - ${s.userName}</strong><br/>
+            <span style="font-size:11px;color:#0369a1;font-weight:bold;">📍 ${s.currentStop || 'En ruta'}</span><br/>
+            <span style="font-size:10px;color:#555;">Actualizado: ${loc.updatedAt || 'Ahora'}</span><br/>
+            <a href="https://www.google.com/maps?q=${loc.lat},${loc.lng}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;font-size:11px;color:#dc2626;font-weight:bold;">Abrir en Google Maps ↗</a>
+          </div>
+        `;
+
+        if (leafletMarkers[id]) {
+          leafletMarkers[id].setLatLng([loc.lat, loc.lng]);
+          leafletMarkers[id].setPopupContent(popupHtml);
+        } else {
+          leafletMarkers[id] = L.marker([loc.lat, loc.lng], { icon: pulsingIcon })
+            .addTo(leafletMap)
+            .bindPopup(popupHtml);
+        }
+      });
+
+      Object.keys(leafletMarkers).forEach(id => {
+        if (!activeIds.has(id)) {
+          leafletMap.removeLayer(leafletMarkers[id]);
+          delete leafletMarkers[id];
+        }
+      });
+
+      const statusEl = document.getElementById('map-units-status');
+      if (statusEl) {
+        statusEl.textContent = activeGpsCount > 0
+          ? `${activeGpsCount} unidad(es) transmitiendo ubicación en vivo (punto rojo parpadeante).`
+          : `Ninguna unidad ha activado su GPS todavía. Pide al cobrador aceptar el permiso de ubicación.`;
+      }
+
+      if (bounds.length > 0 && !leafletMap._userCentered) {
+        leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+        leafletMap._userCentered = true;
+      }
+    }
+
+    window.centerLiveMap = () => {
+      playFeedback('key');
+      if (!leafletMap) return;
+      const coords = Object.values(leafletMarkers).map(m => m.getLatLng());
+      if (coords.length > 0) {
+        leafletMap.fitBounds(coords, { padding: [40, 40], maxZoom: 16 });
+      } else {
+        leafletMap.setView([-9.5278, -77.5278], 14);
+      }
+    };
+
     // ==================== MODO ADMINISTRADOR ====================
     function enterAdminMode() {
       document.getElementById('view-login').classList.add('hidden');
@@ -1262,7 +1474,7 @@ Horario: ${currentSession.startedAt} - ${now}
 
     window.switchAdminTab = (tab) => {
       playFeedback('key');
-      ['live', 'history', 'users'].forEach(t => {
+      ['live', 'map', 'history', 'users'].forEach(t => {
         document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
@@ -1271,6 +1483,12 @@ Horario: ${currentSession.startedAt} - ${now}
           btn.className = "py-2 rounded-xl text-xs font-bold text-zinc-400";
         }
       });
+
+      if (tab === 'map') {
+        setTimeout(() => {
+          initLiveMap();
+        }, 80);
+      }
     };
 
     function listenAdminData() {
@@ -1278,13 +1496,16 @@ Horario: ${currentSession.startedAt} - ${now}
         let globalNet = 0, globalCashNet = 0, globalYape = 0, globalExp = 0;
         const listEl = document.getElementById('admin-live-list');
         listEl.innerHTML = "";
+        latestSessions = [];
 
         if (snap.empty) {
           listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Ninguna unidad conectada aún.</p>`;
         }
 
         snap.forEach((docSnap) => {
-          const s = docSnap.data();
+          const s = { userId: docSnap.id, ...docSnap.data() };
+          latestSessions.push(s);
+
           const gross = (s.count150 * 1.5) + (s.count100 * 1.0);
           const yape = s.yapeCount * 1.5;
           const cashGross = Math.max(0, gross - yape);
@@ -1300,8 +1521,11 @@ Horario: ${currentSession.startedAt} - ${now}
           const loc = s.location;
           const mapHtml = loc && typeof loc.lat === 'number' && typeof loc.lng === 'number'
             ? `<div class="mt-2 pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px]">
-                 <span class="text-zinc-400 font-mono truncate">GPS (${loc.updatedAt || ''}): ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</span>
-                 <a href="https://www.google.com/maps?q=${loc.lat},${loc.lng}" target="_blank" rel="noopener" class="bg-sky-600/20 text-sky-400 border border-sky-500/30 px-2.5 py-1 rounded-lg font-bold shrink-0">Ver en Maps</a>
+                 <span class="text-zinc-400 font-mono truncate flex items-center gap-1.5">
+                   <span class="w-2 h-2 rounded-full bg-red-500 animate-ping inline-block"></span>
+                   ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}
+                 </span>
+                 <button onclick="switchAdminTab('map')" class="bg-red-500/15 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg font-bold shrink-0">Ver Punto en Mapa</button>
                </div>`
             : `<div class="mt-2 pt-2 border-t border-zinc-800/60 text-[11px] text-zinc-500">Ubicación GPS aún no compartida</div>`;
 
@@ -1331,6 +1555,8 @@ Horario: ${currentSession.startedAt} - ${now}
         document.getElementById('admin-live-cash').textContent = `S/ ${globalCashNet.toFixed(2)}`;
         document.getElementById('admin-live-yape').textContent = `S/ ${globalYape.toFixed(2)}`;
         document.getElementById('admin-live-expenses').textContent = `-S/ ${globalExp.toFixed(2)}`;
+
+        updateMapMarkers();
       });
 
       const qHist = query(collection(db, "completed_rounds"), orderBy("closedAt", "desc"));
