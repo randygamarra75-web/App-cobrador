@@ -38,32 +38,198 @@
       background: #3f3f46;
       border-radius: 4px;
     }
+
+    /* Reloj digital rojo por defecto */
+    .digital-clock-red {
+      color: #ef4444;
+    }
+
+    /* ==================== ESTILOS COMPARTIDOS PARA MODO HORIZONTAL ==================== */
+    body.force-landscape #app,
+    body:not(.force-portrait) {
+    }
+
+    @media (orientation: landscape) and (min-height: 320px) {
+      body:not(.force-portrait) .landscape-shell {
+        max-width: 100% !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        border-x: none !important;
+      }
+
+      body:not(.force-portrait) #view-collector:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: 1.12fr 0.88fr;
+        grid-template-rows: auto 1fr auto;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body:not(.force-portrait) #view-collector > .col-topbar {
+        grid-column: 1 / -1;
+        padding: 0.4rem 0.75rem;
+      }
+
+      body:not(.force-portrait) #view-collector > .col-totals-card {
+        grid-column: 1;
+        grid-row: 2 / 4;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0.95rem 1.15rem;
+        background: linear-gradient(165deg, rgba(24, 24, 27, 0.95) 0%, rgba(9, 9, 11, 0.99) 100%);
+      }
+
+      body:not(.force-portrait) #col-landscape-lockclock {
+        display: flex !important;
+        flex: 1;
+      }
+
+      body:not(.force-portrait) #col-portrait-clock {
+        display: none !important;
+      }
+
+      body:not(.force-portrait) #view-collector > .col-fare-buttons {
+        grid-column: 2;
+        grid-row: 2;
+        min-height: 0 !important;
+        gap: 0.45rem;
+      }
+
+      body:not(.force-portrait) #view-collector > .col-fare-buttons > button {
+        padding: 0.6rem 0.95rem;
+        border-radius: 1.2rem;
+      }
+
+      body:not(.force-portrait) #view-collector > .col-fare-buttons .fare-price {
+        font-size: 1.65rem !important;
+        line-height: 1.1 !important;
+      }
+
+      body:not(.force-portrait) #view-collector > .col-bottom-bar {
+        grid-column: 2;
+        grid-row: 3;
+        height: 3.1rem;
+        padding-top: 0 !important;
+      }
+
+      body:not(.force-portrait) #view-collector > .col-bottom-bar > button {
+        height: 100% !important;
+      }
+    }
+
+    /* Forzar modo horizontal manualmente incluso si el teléfono está vertical */
+    body.force-landscape .landscape-shell {
+      max-width: 100% !important;
+      width: 100vw !important;
+      border-x: none !important;
+    }
+
+    body.force-landscape #view-collector:not(.hidden) {
+      display: grid !important;
+      grid-template-columns: 1.12fr 0.88fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 0.65rem;
+      padding: 0.7rem;
+      overflow: hidden;
+    }
+
+    body.force-landscape #view-collector > .col-topbar {
+      grid-column: 1 / -1;
+      padding: 0.4rem 0.65rem;
+    }
+
+    body.force-landscape #view-collector > .col-totals-card {
+      grid-column: 1;
+      grid-row: 2 / 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.85rem;
+      background: linear-gradient(165deg, rgba(24, 24, 27, 0.95) 0%, rgba(9, 9, 11, 0.99) 100%);
+    }
+
+    body.force-landscape #col-landscape-lockclock {
+      display: flex !important;
+      flex: 1;
+    }
+
+    body.force-landscape #col-portrait-clock {
+      display: none !important;
+    }
+
+    body.force-landscape #view-collector > .col-fare-buttons {
+      grid-column: 2;
+      grid-row: 2;
+      min-height: 0 !important;
+      gap: 0.45rem;
+    }
+
+    body.force-landscape #view-collector > .col-fare-buttons > button {
+      padding: 0.55rem 0.85rem;
+      border-radius: 1.15rem;
+    }
+
+    body.force-landscape #view-collector > .col-fare-buttons .fare-price {
+      font-size: 1.5rem !important;
+      line-height: 1.1 !important;
+    }
+
+    body.force-landscape #view-collector > .col-bottom-bar {
+      grid-column: 2;
+      grid-row: 3;
+      height: 3rem;
+      padding-top: 0 !important;
+    }
+
+    body.force-landscape #view-collector > .col-bottom-bar > button {
+      height: 100% !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-zinc-950">
 
-  <!-- CONTENEDOR VERTICAL 9:16 -->
-  <div id="app" class="w-full max-w-[440px] min-h-screen bg-zinc-950 flex flex-col justify-between relative border-x border-zinc-900 shadow-2xl">
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div id="app" class="landscape-shell w-full max-w-[440px] min-h-screen bg-zinc-950 flex flex-col justify-between relative border-x border-zinc-900 shadow-2xl">
 
     <!-- ==================== 1. PANTALLA DE LOGIN (PIN) ==================== -->
     <div id="view-login" class="flex-1 flex flex-col justify-between p-6">
-      <div class="text-center mt-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs font-mono text-zinc-500" id="login-date-mini"></div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleOrientationMode()" title="Cambiar entre Vertical y Horizontal" class="btn-press bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-[11px] font-bold px-2.5 py-2 rounded-xl border border-zinc-800">
+            <span id="orient-label">Vertical</span>
+          </button>
+          <button onclick="toggleFullScreen()" title="Ampliar Pantalla" class="btn-press bg-zinc-900 hover:bg-zinc-800 text-zinc-400 p-2 rounded-xl border border-zinc-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center">
         <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
           </svg>
         </div>
         <h1 class="text-2xl font-black tracking-tight text-white">PASAJES PRO</h1>
-        <p id="login-subtitle" class="text-zinc-400 text-sm mt-1">Ingresa tu PIN secreto de 4 dígitos</p>
+        <p id="login-subtitle" class="text-zinc-400 text-sm mt-1">Ingresa tu PIN secreto de acceso</p>
       </div>
 
       <!-- Indicador de Puntos PIN -->
-      <div class="my-6">
-        <div id="pin-dots" class="flex justify-center gap-4 mb-3">
-          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
-          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
-          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
-          <div class="w-4 h-4 rounded-full border-2 border-zinc-600 transition-all"></div>
+      <div class="my-4">
+        <div id="pin-dots" class="flex justify-center gap-3 mb-3">
+          <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-800 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-800 transition-all"></div>
         </div>
         <p id="login-error" class="text-center text-rose-400 text-xs font-semibold h-4"></p>
       </div>
@@ -86,59 +252,94 @@
         </button>
       </div>
 
-      <div class="text-center text-[11px] text-zinc-600">
-        PIN Admin inicial: <span class="text-zinc-400 font-mono">0000</span>
+      <div class="text-center text-[11px] text-zinc-700 font-medium">
+        Sistema Seguro de Flota
       </div>
     </div>
 
-    <!-- ==================== 2. VISTA COBRADOR (VERTICAL ORIGINAL) ==================== -->
-    <div id="view-collector" class="hidden flex-1 flex flex-col justify-between p-4 gap-3">
+    <!-- ==================== 2. VISTA COBRADOR ==================== -->
+    <div id="view-collector" class="hidden flex-1 flex flex-col justify-between p-3.5 gap-2.5">
       <!-- Barra Superior -->
-      <div class="flex items-center justify-between bg-zinc-900/90 border border-zinc-800 px-3.5 py-2.5 rounded-2xl">
-        <div>
-          <div class="flex items-center gap-2">
-            <span id="col-unit" class="bg-emerald-500/20 text-emerald-400 text-xs font-black px-2 py-0.5 rounded-md">UNIDAD</span>
-            <span id="col-name" class="text-sm font-bold text-white truncate max-w-[130px]">Cobrador</span>
+      <div class="col-topbar flex items-center justify-between bg-zinc-900/90 border border-zinc-800 px-3 py-2 rounded-2xl gap-1.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="col-unit" class="bg-emerald-500/20 text-emerald-400 text-[11px] font-black px-2 py-0.5 rounded-md shrink-0">UNIDAD</span>
+            <span id="col-name" class="text-xs font-bold text-white truncate">Cobrador</span>
           </div>
-          <div class="flex items-center gap-2 mt-0.5">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="col-round-label" class="text-xs text-zinc-400 font-medium">Vuelta #1</span>
-            <span id="wake-badge" class="text-[10px] text-amber-400/90 font-semibold">• Pantalla Activa</span>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="col-round-label" class="text-[11px] text-zinc-400 font-medium">Rutina #1</span>
+            <span id="wake-badge" class="text-[10px] text-amber-400/90 font-semibold">• Activa</span>
           </div>
         </div>
-        <button onclick="logout()" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-700">
-          Salir
-        </button>
+
+        <!-- Reloj Compacto Rojo (Modo Vertical) -->
+        <div id="col-portrait-clock" class="bg-zinc-950 border border-red-950/70 px-2.5 py-1 rounded-xl text-center shrink-0">
+          <div id="col-clock-p" class="digital-clock-red font-mono text-sm font-black tracking-tight leading-none">00:00:00</div>
+          <div id="col-date-p" class="text-[9px] font-semibold text-zinc-400 mt-0.5">--</div>
+        </div>
+
+        <!-- Controles: Vertical/Horizontal + Ampliar Pantalla + Salir -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="toggleOrientationMode()" title="Alternar Vertical / Horizontal" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-black px-2 py-2 rounded-xl border border-zinc-700">
+            <span id="col-orient-label">V / H</span>
+          </button>
+          <button onclick="toggleFullScreen()" title="Ampliar Pantalla" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-sky-400 p-2 rounded-xl border border-zinc-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+          </button>
+          <button onclick="logout()" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold px-2.5 py-2 rounded-xl border border-zinc-700">
+            Salir
+          </button>
+        </div>
       </div>
 
-      <!-- Tarjeta de Totales en Tiempo Real -->
-      <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 shadow-lg">
-        <div class="flex justify-between items-baseline">
-          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Total Vuelta</span>
-          <span id="col-total-pax" class="text-xs font-bold text-zinc-400">0 pasajeros</span>
+      <!-- Tarjeta de Totales + Reloj iPhone Sobrio Rojo en Horizontal -->
+      <div class="col-totals-card bg-zinc-900 border border-zinc-800 rounded-3xl p-3.5 shadow-lg">
+        <!-- Reloj Grande Rojo Estilo Bloqueo iPhone (Solo en Horizontal) -->
+        <div id="col-landscape-lockclock" class="hidden flex-col items-center justify-center text-center py-3 mb-2 border-b border-zinc-800/70">
+          <div id="col-day-l" class="text-xs font-bold uppercase tracking-[0.25em] text-zinc-400">LUNES</div>
+          <div id="col-date-l" class="text-sm font-medium text-zinc-300 mt-0.5">14 de diciembre</div>
+          <div class="flex items-baseline justify-center gap-2 mt-2">
+            <span id="col-clock-l" class="digital-clock-red font-mono text-6xl xl:text-7xl font-black tracking-tight leading-none">10:16:00</span>
+            <span id="col-ampm-l" class="font-mono text-sm font-bold text-red-400/90 uppercase">PM</span>
+          </div>
         </div>
-        <div class="text-4xl font-black text-white tracking-tight my-1" id="col-total-money">S/ 0.00</div>
 
-        <!-- Desglose Efectivo vs Yape -->
-        <div class="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-zinc-800/80">
+        <div>
+          <div class="flex justify-between items-baseline">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Recaudación Bruta</span>
+            <span id="col-total-pax" class="text-xs font-bold text-zinc-400">0 pasajeros</span>
+          </div>
+          <div class="flex items-baseline justify-between my-0.5">
+            <div class="text-4xl font-black text-white tracking-tight" id="col-total-money">S/ 0.00</div>
+            <div id="col-expenses-badge" class="text-xs font-bold text-rose-400 bg-rose-950/50 border border-rose-500/20 px-2.5 py-1 rounded-lg">
+              Gastos: -S/ 0.00
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose Efectivo Neto vs Yape -->
+        <div class="grid grid-cols-2 gap-2.5 mt-2.5 pt-2.5 border-t border-zinc-800/80">
           <div class="bg-zinc-950/70 rounded-2xl p-2.5 border border-zinc-800/60">
-            <div class="text-[11px] font-bold text-zinc-400 uppercase">Efectivo Caja</div>
+            <div class="text-[10px] font-bold text-zinc-400 uppercase">Efectivo Real Caja</div>
             <div id="col-cash-money" class="text-xl font-black text-emerald-400 mt-0.5">S/ 0.00</div>
           </div>
           <div class="bg-zinc-950/70 rounded-2xl p-2.5 border border-zinc-800/60">
-            <div class="text-[11px] font-bold text-purple-300 uppercase">Yape (<span id="col-yape-count">0</span>)</div>
+            <div class="text-[10px] font-bold text-purple-300 uppercase">Yape (<span id="col-yape-count">0</span>)</div>
             <div id="col-yape-money" class="text-xl font-black text-purple-400 mt-0.5">S/ 0.00</div>
           </div>
         </div>
       </div>
 
       <!-- BOTONES GIGANTES DE COBRO RÁPIDO -->
-      <div class="flex-1 flex flex-col gap-3 min-h-[270px]">
+      <div class="col-fare-buttons flex-1 flex flex-col gap-2.5 min-h-[250px]">
         <!-- Botón S/ 1.50 -->
         <button onclick="addFare('normal')" class="btn-press flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 rounded-3xl p-4 flex items-center justify-between shadow-lg shadow-emerald-950/40 border border-emerald-400/30">
           <div class="text-left">
             <div class="text-xs font-black uppercase tracking-wider text-emerald-100/80">Pasaje General</div>
-            <div class="text-4xl font-black text-white mt-0.5">S/ 1.50</div>
+            <div class="fare-price text-4xl font-black text-white mt-0.5">S/ 1.50</div>
           </div>
           <div class="bg-black/25 px-4 py-2.5 rounded-2xl text-right">
             <div class="text-[10px] font-bold uppercase text-emerald-100">Cant.</div>
@@ -150,7 +351,7 @@
         <button onclick="addFare('medio')" class="btn-press flex-1 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 rounded-3xl p-4 flex items-center justify-between shadow-lg shadow-amber-950/40 border border-amber-300/40">
           <div class="text-left">
             <div class="text-xs font-black uppercase tracking-wider text-amber-950/80">Escolar / Medio</div>
-            <div class="text-4xl font-black text-zinc-950 mt-0.5">S/ 1.00</div>
+            <div class="fare-price text-4xl font-black text-zinc-950 mt-0.5">S/ 1.00</div>
           </div>
           <div class="bg-black/15 px-4 py-2.5 rounded-2xl text-right">
             <div class="text-[10px] font-bold uppercase text-zinc-950">Cant.</div>
@@ -159,56 +360,136 @@
         </button>
 
         <!-- Botón Yape S/ 1.50 -->
-        <button onclick="addFare('yape')" class="btn-press h-20 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 rounded-3xl px-5 flex items-center justify-between shadow-lg shadow-purple-950/40 border border-purple-400/30">
+        <button onclick="addFare('yape')" class="btn-press h-18 py-3.5 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 rounded-3xl px-5 flex items-center justify-between shadow-lg shadow-purple-950/40 border border-purple-400/30">
           <div class="text-left">
             <div class="text-[11px] font-black uppercase tracking-wider text-purple-100">Pago Digital</div>
-            <div class="text-2xl font-black text-white">YAPE S/ 1.50</div>
+            <div class="fare-price text-2xl font-black text-white">YAPE S/ 1.50</div>
           </div>
           <span class="bg-white/15 text-white text-xs font-bold px-3 py-1.5 rounded-xl">+1 Yape</span>
         </button>
       </div>
 
-      <!-- Barra Inferior: Deshacer y Cerrar Vuelta -->
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button onclick="undoLastAction()" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-2xl font-bold text-sm text-rose-400 flex items-center justify-center gap-1.5">
+      <!-- Barra Inferior: Deshacer, Gastos y Arqueo de Cuentas -->
+      <div class="col-bottom-bar grid grid-cols-3 gap-2 pt-0.5">
+        <button onclick="undoLastAction()" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-2xl font-bold text-xs text-rose-400 flex flex-col items-center justify-center gap-0.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
           Deshacer
         </button>
-        <button onclick="openCloseRoundModal()" class="btn-press h-14 bg-sky-600 hover:bg-sky-500 rounded-2xl font-black text-sm text-white flex items-center justify-center gap-1.5 shadow-lg shadow-sky-950/40">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          Cerrar Vuelta
+        <button onclick="openExpensesView()" class="btn-press h-14 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 rounded-2xl font-black text-xs text-amber-400 flex flex-col items-center justify-center gap-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Gastos
+        </button>
+        <button onclick="openCloseRoundModal()" class="btn-press h-14 bg-sky-600 hover:bg-sky-500 rounded-2xl font-black text-xs text-white flex flex-col items-center justify-center gap-0.5 shadow-lg shadow-sky-950/40 text-center leading-tight px-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Arqueo Cuentas
         </button>
       </div>
     </div>
 
-    <!-- ==================== 3. PANEL ADMINISTRADOR ==================== -->
-    <div id="view-admin" class="hidden flex-1 flex flex-col p-4 gap-3 overflow-hidden">
-      <!-- Header Admin -->
+    <!-- ==================== 2B. PANTALLA DE GASTOS EN RUTA ==================== -->
+    <div id="view-expenses" class="hidden flex-1 flex flex-col justify-between p-4 gap-3 overflow-hidden">
       <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-2xl">
         <div>
-          <h2 class="text-base font-black text-white tracking-tight">PANEL ADMINISTRADOR</h2>
-          <p class="text-[11px] text-emerald-400 font-semibold">● Sincronizado en la nube</p>
+          <h2 class="text-base font-black text-amber-400 tracking-tight">REGISTRO DE GASTOS</h2>
+          <p class="text-xs text-zinc-400">Se descuentan del efectivo en caja</p>
         </div>
-        <button onclick="logout()" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-700">
-          Salir
+        <button onclick="closeExpensesView()" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-zinc-700">
+          ← Volver
         </button>
       </div>
 
-      <!-- Pestañas de Navegación Admin -->
+      <div class="space-y-2.5 overflow-y-auto flex-1 pr-0.5">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-xs font-black uppercase tracking-wider text-amber-400">1. Comidas (Desayuno / Almuerzo)</label>
+            <span id="subtotal-comidas" class="text-xs font-mono font-bold text-zinc-400">Total: S/ 0.00</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="input-comidas" type="number" step="0.50" min="0" placeholder="Monto S/ (ej. 10.00)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-base font-bold text-white focus:outline-none focus:border-amber-500">
+            <button onclick="addExpense('comidas')" class="btn-press bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs px-4 rounded-xl">
+              + Agregar
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-xs font-black uppercase tracking-wider text-sky-400">2. Flete / Combustible / Peaje</label>
+            <span id="subtotal-flete" class="text-xs font-mono font-bold text-zinc-400">Total: S/ 0.00</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="input-flete" type="number" step="0.50" min="0" placeholder="Monto S/ (ej. 35.00)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-base font-bold text-white focus:outline-none focus:border-sky-500">
+            <button onclick="addExpense('flete')" class="btn-press bg-sky-500 hover:bg-sky-400 text-zinc-950 font-black text-xs px-4 rounded-xl">
+              + Agregar
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-xs font-black uppercase tracking-wider text-rose-400">3. Otros Gastos</label>
+            <span id="subtotal-otros" class="text-xs font-mono font-bold text-zinc-400">Total: S/ 0.00</span>
+          </div>
+          <div class="space-y-2">
+            <input id="input-otros-desc" type="text" placeholder="Detalle (ej. Parchado, agua, lavada)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+            <div class="flex gap-2">
+              <input id="input-otros" type="number" step="0.50" min="0" placeholder="Monto S/ (ej. 5.00)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-base font-bold text-white focus:outline-none focus:border-rose-500">
+              <button onclick="addExpense('otros')" class="btn-press bg-rose-500 hover:bg-rose-400 text-white font-black text-xs px-4 rounded-xl">
+                + Agregar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex justify-between items-center px-1 mb-1.5">
+            <span class="text-xs font-bold uppercase text-zinc-400">Detalle de Gastos Registrados</span>
+            <span id="expenses-view-total" class="text-sm font-black text-rose-400">S/ 0.00</span>
+          </div>
+          <div id="expenses-list" class="space-y-1.5">
+            <p class="text-xs text-zinc-600 text-center py-3">No hay gastos registrados en esta rutina.</p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="closeExpensesView()" class="btn-press w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-sm">
+        Listo • Volver a Cobrar
+      </button>
+    </div>
+
+    <!-- ==================== 3. PANEL ADMINISTRADOR ==================== -->
+    <div id="view-admin" class="hidden flex-1 flex flex-col p-4 gap-3 overflow-hidden">
+      <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-3.5 py-3 rounded-2xl">
+        <div>
+          <h2 class="text-base font-black text-white tracking-tight">PANEL ADMINISTRADOR</h2>
+          <p class="text-[11px] text-emerald-400 font-semibold">● Nube activa • <span id="admin-clock" class="digital-clock-red font-mono font-bold">00:00:00</span></p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleFullScreen()" title="Ampliar Pantalla" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-sky-400 p-2 rounded-xl border border-zinc-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+          </button>
+          <button onclick="logout()" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-700">
+            Salir
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-3 gap-1.5 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
         <button onclick="switchAdminTab('live')" id="tab-live" class="py-2 rounded-xl text-xs font-black bg-emerald-600 text-white">En Vivo</button>
-        <button onclick="switchAdminTab('history')" id="tab-history" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Vueltas</button>
+        <button onclick="switchAdminTab('history')" id="tab-history" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Arqueos</button>
         <button onclick="switchAdminTab('users')" id="tab-users" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Usuarios</button>
       </div>
 
-      <!-- TAB 1: RECAUDACIÓN EN VIVO -->
       <div id="admin-panel-live" class="flex-1 overflow-y-auto space-y-3 pr-0.5">
         <div class="bg-gradient-to-br from-emerald-950/60 to-zinc-900 border border-emerald-500/30 rounded-2xl p-4">
-          <div class="text-xs font-bold uppercase text-emerald-300">Recaudación Activa en Ruta</div>
+          <div class="text-xs font-bold uppercase text-emerald-300">Ganancia Neta Activa en Ruta</div>
           <div id="admin-live-total" class="text-3xl font-black text-white mt-1">S/ 0.00</div>
-          <div class="flex gap-4 mt-2 text-xs text-zinc-300">
-            <span>Efectivo: <strong id="admin-live-cash" class="text-emerald-400">S/ 0.00</strong></span>
+          <div class="flex flex-wrap gap-3 mt-2 text-xs text-zinc-300">
+            <span>Efectivo Neto: <strong id="admin-live-cash" class="text-emerald-400">S/ 0.00</strong></span>
             <span>Yape: <strong id="admin-live-yape" class="text-purple-400">S/ 0.00</strong></span>
+            <span>Gastos: <strong id="admin-live-expenses" class="text-rose-400">-S/ 0.00</strong></span>
           </div>
         </div>
 
@@ -218,18 +499,16 @@
         </div>
       </div>
 
-      <!-- TAB 2: HISTORIAL DE VUELTAS CERRADAS -->
       <div id="admin-panel-history" class="hidden flex-1 overflow-y-auto space-y-2.5 pr-0.5">
         <div id="admin-history-list" class="space-y-2.5">
-          <p class="text-xs text-zinc-500 text-center py-6">Aún no hay vueltas cerradas.</p>
+          <p class="text-xs text-zinc-500 text-center py-6">Aún no hay arqueos cerrados.</p>
         </div>
       </div>
 
-      <!-- TAB 3: GESTIÓN DE COBRADORES Y CLAVE MAESTRA -->
       <div id="admin-panel-users" class="hidden flex-1 overflow-y-auto space-y-4 pr-0.5">
-        <!-- Crear Nuevo Cobrador -->
+        <!-- Crear Nuevo Cobrador (PIN de 4 dígitos) -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
-          <h3 class="text-xs font-black uppercase text-emerald-400">+ Agregar Nuevo Cobrador</h3>
+          <h3 class="text-xs font-black uppercase text-emerald-400">+ Agregar Nuevo Cobrador (PIN 4 dígitos)</h3>
           <input id="new-user-name" type="text" placeholder="Nombre (ej. Juan Pérez)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
           <div class="grid grid-cols-2 gap-2">
             <input id="new-user-unit" type="text" placeholder="Unidad (ej. Bus 01)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
@@ -240,36 +519,38 @@
           </button>
         </div>
 
-        <!-- Lista de Cobradores -->
         <div>
           <h3 class="text-xs font-bold uppercase text-zinc-400 mb-2 px-1">Cobradores Registrados</h3>
           <div id="admin-users-list" class="space-y-2"></div>
         </div>
 
-        <!-- Cambiar PIN Admin -->
+        <!-- Cambiar PIN Admin (6 dígitos) -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
-          <h3 class="text-xs font-black uppercase text-amber-400">Cambiar PIN Administrador</h3>
+          <h3 class="text-xs font-black uppercase text-amber-400">Cambiar PIN Administrador (6 dígitos)</h3>
           <div class="flex gap-2">
-            <input id="new-admin-pin" type="tel" maxlength="4" placeholder="Nuevo PIN (4 dígitos)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono">
+            <input id="new-admin-pin" type="tel" maxlength="6" placeholder="Nuevo PIN (6 dígitos)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono">
             <button onclick="updateAdminPin()" class="btn-press bg-amber-500 text-zinc-950 font-black text-xs px-4 rounded-xl">Actualizar</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== MODAL CIERRE DE VUELTA ==================== -->
-    <div id="modal-round" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-[380px] p-5 space-y-4">
-        <h3 class="text-lg font-black text-white text-center">Resumen de Vuelta</h3>
-        <pre id="round-summary-text" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 text-xs text-zinc-200 font-mono whitespace-pre-wrap"></pre>
-        <div class="space-y-2">
+    <!-- ==================== MODAL ARQUEO DE CUENTAS ==================== -->
+    <div id="modal-round" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-[390px] p-5 space-y-3.5 max-h-[92vh] flex flex-col">
+        <div class="text-center">
+          <span class="bg-sky-500/20 text-sky-400 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">Cierre de Rutina</span>
+          <h3 class="text-lg font-black text-white mt-1">ARQUEO DE CUENTAS</h3>
+        </div>
+        <pre id="round-summary-text" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 text-xs text-zinc-200 font-mono whitespace-pre-wrap overflow-y-auto flex-1 leading-relaxed"></pre>
+        <div class="space-y-2 pt-1">
           <button onclick="copyRoundReport()" class="btn-press w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl text-sm">
-            Copiar Reporte para WhatsApp
+            Copiar Arqueo para WhatsApp
           </button>
           <button onclick="confirmCloseRound()" class="btn-press w-full bg-sky-600 hover:bg-sky-500 text-white font-black py-3 rounded-2xl text-sm">
-            Finalizar Vuelta e Iniciar Siguiente
+            Finalizar Rutina e Iniciar Nueva
           </button>
-          <button onclick="closeModal()" class="w-full text-zinc-400 text-xs font-bold py-2">
+          <button onclick="closeModal()" class="w-full text-zinc-400 text-xs font-bold py-1.5">
             Volver sin cerrar
           </button>
         </div>
@@ -285,7 +566,6 @@
       getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // TU CONFIGURACIÓN DE FIREBASE (control-de-pasajes)
     const firebaseConfig = {
       apiKey: "AIzaSyDODmg_ngDT_t80CeMJGnHxXctPW1peY-k",
       authDomain: "control-de-pasajes.firebaseapp.com",
@@ -299,6 +579,185 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // ==================== ORIENTACIÓN (VERTICAL / HORIZONTAL) Y PANTALLA COMPLETA ====================
+    let manualOrientation = "auto"; // "auto" | "landscape" | "portrait"
+
+    function syncOrientationLabels() {
+      const labelLogin = document.getElementById('orient-label');
+      const labelCol = document.getElementById('col-orient-label');
+      let text = "Vertical";
+      let colText = "V / H";
+
+      if (manualOrientation === "landscape") {
+        text = "Horizontal";
+        colText = "Modo H";
+      } else if (manualOrientation === "portrait") {
+        text = "Vertical";
+        colText = "Modo V";
+      } else {
+        const isLand = window.innerWidth > window.innerHeight;
+        text = isLand ? "Horizontal" : "Vertical";
+        colText = isLand ? "Horiz." : "Vert.";
+      }
+
+      if (labelLogin) labelLogin.textContent = text;
+      if (labelCol) labelCol.textContent = colText;
+    }
+
+    window.toggleOrientationMode = () => {
+      playFeedback('key');
+      const body = document.body;
+      const currentlyLandscape = body.classList.contains('force-landscape') ||
+        (!body.classList.contains('force-portrait') && window.innerWidth > window.innerHeight);
+
+      if (currentlyLandscape) {
+        body.classList.remove('force-landscape');
+        body.classList.add('force-portrait');
+        manualOrientation = "portrait";
+      } else {
+        body.classList.remove('force-portrait');
+        body.classList.add('force-landscape');
+        manualOrientation = "landscape";
+      }
+      syncOrientationLabels();
+    };
+
+    window.addEventListener('resize', () => {
+      if (manualOrientation === "auto") {
+        syncOrientationLabels();
+      }
+    });
+    syncOrientationLabels();
+
+    window.toggleFullScreen = () => {
+      playFeedback('key');
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    };
+
+    // ==================== SONIDOS TIPO GOTA DE AGUA + VIBRACIÓN ====================
+    let audioCtx = null;
+
+    function triggerDroplet(startFreq, endFreq, duration, volume = 0.32) {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(endFreq * 1.15, now);
+      filter.Q.setValueAtTime(6, now);
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + duration * 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playFeedback(type) {
+      if (navigator.vibrate) {
+        if (type === 'key') navigator.vibrate(20);
+        else if (type === 'normal') navigator.vibrate(55);
+        else if (type === 'medio') navigator.vibrate(55);
+        else if (type === 'yape') navigator.vibrate([35, 35, 60]);
+        else if (type === 'undo') navigator.vibrate([30, 40, 30]);
+        else if (type === 'error') navigator.vibrate([70, 50, 70]);
+      }
+
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        if (type === 'key') {
+          triggerDroplet(420, 920, 0.075, 0.24);
+        } else if (type === 'normal') {
+          triggerDroplet(480, 1180, 0.095, 0.36);
+        } else if (type === 'medio') {
+          triggerDroplet(360, 860, 0.105, 0.36);
+        } else if (type === 'yape') {
+          triggerDroplet(420, 960, 0.08, 0.34);
+          setTimeout(() => {
+            if (audioCtx && audioCtx.state === 'running') {
+              triggerDroplet(580, 1320, 0.09, 0.36);
+            }
+          }, 75);
+        } else if (type === 'undo') {
+          triggerDroplet(950, 340, 0.11, 0.3);
+        } else if (type === 'error') {
+          triggerDroplet(310, 190, 0.14, 0.28);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== RELOJ Y FECHA TIPO IPHONE SOBRIO ====================
+    const DAYS_ES = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
+    const MONTHS_ES = [
+      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+    ];
+
+    function updateClocks() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const hoursStr = String(hours).padStart(2, '0');
+
+      const dayName = DAYS_ES[now.getDay()];
+      const dateFull = `${now.getDate()} de ${MONTHS_ES[now.getMonth()]}`;
+      const dateShort = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const timeStr = `${hoursStr}:${minutes}:${seconds}`;
+
+      const colClockP = document.getElementById('col-clock-p');
+      const colDateP = document.getElementById('col-date-p');
+      const colDayL = document.getElementById('col-day-l');
+      const colDateL = document.getElementById('col-date-l');
+      const colClockL = document.getElementById('col-clock-l');
+      const colAmpmL = document.getElementById('col-ampm-l');
+      const adminClock = document.getElementById('admin-clock');
+      const loginDateMini = document.getElementById('login-date-mini');
+
+      if (colClockP) colClockP.textContent = timeStr;
+      if (colDateP) colDateP.textContent = `${dayName.slice(0, 3)} ${dateShort}`;
+      if (colDayL) colDayL.textContent = dayName;
+      if (colDateL) colDateL.textContent = dateFull;
+      if (colClockL) colClockL.textContent = timeStr;
+      if (colAmpmL) colAmpmL.textContent = ampm;
+      if (adminClock) adminClock.textContent = `${timeStr} ${ampm}`;
+      if (loginDateMini) loginDateMini.textContent = `${dayName.slice(0, 3)} • ${dateFull}`;
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
+
     // Estado Global
     let pinBuffer = "";
     let currentUser = null;
@@ -309,13 +768,13 @@
     let unsubHistory = null;
     let unsubUsers = null;
 
-    // Inicializar PIN de Admin por defecto si no existe
+    // Inicializar PIN Admin 201210
     async function initSystem() {
       try {
         const configRef = doc(db, "config", "security");
         const snap = await getDoc(configRef);
-        if (!snap.exists()) {
-          await setDoc(configRef, { adminPin: "0000" });
+        if (!snap.exists() || snap.data().adminPin === "0000") {
+          await setDoc(configRef, { adminPin: "201210" });
         }
       } catch (e) {
         console.error("Error conectando Firebase:", e);
@@ -323,7 +782,6 @@
     }
     initSystem();
 
-    // Pantalla siempre encendida (Wake Lock)
     async function requestWakeLock() {
       try {
         if ('wakeLock' in navigator) {
@@ -338,22 +796,30 @@
       if (wakeLock !== null && document.visibilityState === 'visible') requestWakeLock();
     });
 
-    // ==================== TECLADO PIN ====================
+    // ==================== TECLADO PIN (4 DÍGITOS COBRADOR / 6 DÍGITOS ADMIN) ====================
     window.pressPin = (digit) => {
-      if (pinBuffer.length >= 4) return;
+      if (pinBuffer.length >= 6) return;
+      playFeedback('key');
       pinBuffer += digit;
+      document.getElementById('login-error').textContent = "";
       updatePinDots();
+
       if (pinBuffer.length === 4) {
-        setTimeout(verifyPin, 150);
+        checkFourDigitCollector();
+      } else if (pinBuffer.length === 6) {
+        setTimeout(verifyAdminPin, 120);
       }
     };
 
     window.backspacePin = () => {
+      playFeedback('key');
       pinBuffer = pinBuffer.slice(0, -1);
+      document.getElementById('login-error').textContent = "";
       updatePinDots();
     };
 
     window.clearPin = () => {
+      playFeedback('key');
       pinBuffer = "";
       document.getElementById('login-error').textContent = "";
       updatePinDots();
@@ -361,55 +827,60 @@
 
     function updatePinDots() {
       const dots = document.getElementById('pin-dots').children;
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 6; i++) {
         if (i < pinBuffer.length) {
           dots[i].classList.add('bg-emerald-400', 'border-emerald-400', 'scale-110');
-          dots[i].classList.remove('border-zinc-600');
+          dots[i].classList.remove('border-zinc-600', 'border-zinc-800');
         } else {
           dots[i].classList.remove('bg-emerald-400', 'border-emerald-400', 'scale-110');
-          dots[i].classList.add('border-zinc-600');
+          dots[i].classList.add(i < 4 ? 'border-zinc-600' : 'border-zinc-800');
         }
       }
     }
 
-    async function verifyPin() {
-      const errorEl = document.getElementById('login-error');
-      errorEl.textContent = "Verificando...";
-
+    async function checkFourDigitCollector() {
+      const currentAttempt = pinBuffer;
       try {
-        // 1. Verificar si es Admin
-        const configSnap = await getDoc(doc(db, "config", "security"));
-        const adminPin = configSnap.exists() ? configSnap.data().adminPin : "0000";
-
-        if (pinBuffer === adminPin) {
-          pinBuffer = "";
-          updatePinDots();
-          errorEl.textContent = "";
-          enterAdminMode();
-          return;
-        }
-
-        // 2. Verificar si es un Cobrador registrado
         const usersSnap = await getDocs(collection(db, "collectors"));
         let foundUser = null;
         usersSnap.forEach((docSnap) => {
           const data = docSnap.data();
-          if (data.pin === pinBuffer && data.active !== false) {
+          if (data.pin === currentAttempt && data.active !== false) {
             foundUser = { id: docSnap.id, ...data };
           }
         });
 
-        if (foundUser) {
+        if (foundUser && pinBuffer === currentAttempt) {
+          playFeedback('yape');
+          pinBuffer = "";
+          updatePinDots();
+          enterCollectorMode(foundUser);
+        }
+      } catch (e) {}
+    }
+
+    async function verifyAdminPin() {
+      const errorEl = document.getElementById('login-error');
+      errorEl.textContent = "Verificando...";
+
+      try {
+        const configSnap = await getDoc(doc(db, "config", "security"));
+        const adminPin = configSnap.exists() ? configSnap.data().adminPin : "201210";
+
+        if (pinBuffer === adminPin) {
+          playFeedback('yape');
           pinBuffer = "";
           updatePinDots();
           errorEl.textContent = "";
-          enterCollectorMode(foundUser);
+          enterAdminMode();
         } else {
-          errorEl.textContent = "PIN incorrecto o usuario suspendido";
+          playFeedback('error');
+          errorEl.textContent = "PIN incorrecto o usuario no registrado";
           pinBuffer = "";
           updatePinDots();
         }
       } catch (e) {
+        playFeedback('error');
         errorEl.textContent = "Error de permisos en Firestore. Revisa las Reglas en Firebase.";
         pinBuffer = "";
         updatePinDots();
@@ -431,6 +902,7 @@
 
       if (snap.exists()) {
         currentSession = snap.data();
+        if (!Array.isArray(currentSession.expenses)) currentSession.expenses = [];
       } else {
         currentSession = {
           userId: user.id,
@@ -440,6 +912,7 @@
           count150: 0,
           count100: 0,
           yapeCount: 0,
+          expenses: [],
           startedAt: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
           updatedAt: Date.now()
         };
@@ -449,20 +922,35 @@
       renderCollectorUI();
     }
 
+    function getExpensesSummary() {
+      const list = currentSession?.expenses || [];
+      let comidas = 0, flete = 0, otros = 0;
+      list.forEach(item => {
+        const val = parseFloat(item.amount) || 0;
+        if (item.category === 'comidas') comidas += val;
+        else if (item.category === 'flete') flete += val;
+        else otros += val;
+      });
+      return { comidas, flete, otros, total: comidas + flete + otros, list };
+    }
+
     function renderCollectorUI() {
       const c150 = currentSession.count150 || 0;
       const c100 = currentSession.count100 || 0;
       const yape = currentSession.yapeCount || 0;
+      const exp = getExpensesSummary();
 
       const totalPax = c150 + c100;
-      const totalMoney = (c150 * 1.5) + (c100 * 1.0);
+      const totalGross = (c150 * 1.5) + (c100 * 1.0);
       const yapeMoney = yape * 1.5;
-      const cashMoney = Math.max(0, totalMoney - yapeMoney);
+      const cashGross = Math.max(0, totalGross - yapeMoney);
+      const cashReal = cashGross - exp.total;
 
-      document.getElementById('col-round-label').textContent = `Vuelta #${currentSession.round}`;
+      document.getElementById('col-round-label').textContent = `Rutina #${currentSession.round}`;
       document.getElementById('col-total-pax').textContent = `${totalPax} pasajeros`;
-      document.getElementById('col-total-money').textContent = `S/ ${totalMoney.toFixed(2)}`;
-      document.getElementById('col-cash-money').textContent = `S/ ${cashMoney.toFixed(2)}`;
+      document.getElementById('col-total-money').textContent = `S/ ${totalGross.toFixed(2)}`;
+      document.getElementById('col-expenses-badge').textContent = `Gastos: -S/ ${exp.total.toFixed(2)}`;
+      document.getElementById('col-cash-money').textContent = `S/ ${cashReal.toFixed(2)}`;
       document.getElementById('col-yape-count').textContent = yape;
       document.getElementById('col-yape-money').textContent = `S/ ${yapeMoney.toFixed(2)}`;
       document.getElementById('count-150').textContent = c150;
@@ -470,7 +958,7 @@
     }
 
     window.addFare = async (type) => {
-      if (navigator.vibrate) navigator.vibrate(35);
+      playFeedback(type);
 
       if (type === 'normal') {
         currentSession.count150++;
@@ -495,7 +983,7 @@
 
     window.undoLastAction = async () => {
       if (actionHistory.length === 0) return;
-      if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+      playFeedback('undo');
 
       const last = actionHistory.pop();
       if (last === 'normal' && currentSession.count150 > 0) {
@@ -525,50 +1013,161 @@
       }
     }
 
-    // ==================== CIERRE DE VUELTA ====================
+    // ==================== PANTALLA DE GASTOS ====================
+    window.openExpensesView = () => {
+      playFeedback('key');
+      document.getElementById('view-collector').classList.add('hidden');
+      document.getElementById('view-expenses').classList.remove('hidden');
+      renderExpensesUI();
+    };
+
+    window.closeExpensesView = () => {
+      playFeedback('key');
+      document.getElementById('view-expenses').classList.add('hidden');
+      document.getElementById('view-collector').classList.remove('hidden');
+      renderCollectorUI();
+    };
+
+    window.addExpense = async (category) => {
+      const inputEl = document.getElementById(`input-${category}`);
+      const amount = parseFloat(inputEl.value);
+
+      if (isNaN(amount) || amount <= 0) {
+        playFeedback('error');
+        alert("Ingresa un monto válido mayor a 0.");
+        return;
+      }
+
+      let label = "";
+      if (category === 'comidas') label = "Comidas";
+      else if (category === 'flete') label = "Flete";
+      else {
+        const desc = document.getElementById('input-otros-desc').value.trim();
+        label = desc ? `Otros (${desc})` : "Otros Gastos";
+        document.getElementById('input-otros-desc').value = "";
+      }
+
+      playFeedback('yape');
+      if (!Array.isArray(currentSession.expenses)) currentSession.expenses = [];
+      currentSession.expenses.push({
+        id: Date.now(),
+        category,
+        label,
+        amount,
+        time: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      inputEl.value = "";
+      currentSession.updatedAt = Date.now();
+      renderExpensesUI();
+      await syncSessionToCloud();
+    };
+
+    window.removeExpense = async (expenseId) => {
+      playFeedback('undo');
+      currentSession.expenses = (currentSession.expenses || []).filter(e => e.id !== expenseId);
+      currentSession.updatedAt = Date.now();
+      renderExpensesUI();
+      await syncSessionToCloud();
+    };
+
+    function renderExpensesUI() {
+      const exp = getExpensesSummary();
+      document.getElementById('subtotal-comidas').textContent = `Total: S/ ${exp.comidas.toFixed(2)}`;
+      document.getElementById('subtotal-flete').textContent = `Total: S/ ${exp.flete.toFixed(2)}`;
+      document.getElementById('subtotal-otros').textContent = `Total: S/ ${exp.otros.toFixed(2)}`;
+      document.getElementById('expenses-view-total').textContent = `-S/ ${exp.total.toFixed(2)}`;
+
+      const listEl = document.getElementById('expenses-list');
+      if (exp.list.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-600 text-center py-3">No hay gastos registrados en esta rutina.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = exp.list.map(item => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold text-white">${item.label}</span>
+            <span class="text-[10px] text-zinc-500 ml-1.5">${item.time}</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-black text-rose-400">-S/ ${Number(item.amount).toFixed(2)}</span>
+            <button onclick="removeExpense(${item.id})" class="text-zinc-500 hover:text-rose-400 text-xs font-bold px-1.5">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== ARQUEO DE CUENTAS (FINALIZAR RUTINA) ====================
     function buildReportText() {
       const c150 = currentSession.count150;
       const c100 = currentSession.count100;
       const yape = currentSession.yapeCount;
-      const totalMoney = (c150 * 1.5) + (c100 * 1.0);
+      const exp = getExpensesSummary();
+
+      const sum150 = c150 * 1.5;
+      const sum100 = c100 * 1.0;
+      const totalGross = sum150 + sum100;
       const yapeMoney = yape * 1.5;
-      const cashMoney = Math.max(0, totalMoney - yapeMoney);
+      const cashGross = Math.max(0, totalGross - yapeMoney);
+
+      const cashNet = cashGross - exp.total;
+      const netProfitTotal = totalGross - exp.total;
       const now = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
-      return `🚌 *REPORTE VUELTA #${currentSession.round}*
+      return `📊 *ARQUEO DE CUENTAS - RUTINA #${currentSession.round}*
 Unidad: ${currentSession.unit} (${currentSession.userName})
-Hora: ${currentSession.startedAt} - ${now}
--------------------------
-• Pasaje S/ 1.50: ${c150} (S/ ${(c150 * 1.5).toFixed(2)})
-• Escolar S/ 1.00: ${c100} (S/ ${(c100 * 1.0).toFixed(2)})
+Horario: ${currentSession.startedAt} - ${now}
+==============================
+➕ *INGRESOS POR PASAJES*
+• General S/ 1.50 (${c150}): +S/ ${sum150.toFixed(2)}
+• Escolar S/ 1.00 (${c100}): +S/ ${sum100.toFixed(2)}
 • Total Pasajeros: ${c150 + c100}
--------------------------
-💵 *Efectivo:* S/ ${cashMoney.toFixed(2)}
-📱 *Yape (${yape}):* S/ ${yapeMoney.toFixed(2)}
-💰 *TOTAL VUELTA:* S/ ${totalMoney.toFixed(2)}`;
+• Recaudación Bruta: S/ ${totalGross.toFixed(2)}
+  - Efectivo Bruto: S/ ${cashGross.toFixed(2)}
+  - Yape Digital (${yape}): S/ ${yapeMoney.toFixed(2)}
+==============================
+➖ *GASTOS EN RUTA*
+• Comidas: -S/ ${exp.comidas.toFixed(2)}
+• Flete: -S/ ${exp.flete.toFixed(2)}
+• Otros Gastos: -S/ ${exp.otros.toFixed(2)}
+• *Total Gastos:* -S/ ${exp.total.toFixed(2)}
+==============================
+✅ *GANANCIA REAL (LIQUIDACIÓN)*
+💵 *EFECTIVO REAL EN CAJA:* S/ ${cashNet.toFixed(2)}
+📱 *TOTAL YAPE RECIBIDO:* S/ ${yapeMoney.toFixed(2)}
+💰 *GANANCIA TOTAL NETA:* S/ ${netProfitTotal.toFixed(2)}`;
     }
 
     window.openCloseRoundModal = () => {
+      playFeedback('key');
       document.getElementById('round-summary-text').textContent = buildReportText();
       document.getElementById('modal-round').classList.remove('hidden');
     };
 
     window.closeModal = () => {
+      playFeedback('key');
       document.getElementById('modal-round').classList.add('hidden');
     };
 
     window.copyRoundReport = () => {
+      playFeedback('yape');
       navigator.clipboard.writeText(buildReportText());
-      alert("Reporte copiado. Listo para pegar en WhatsApp.");
+      alert("Arqueo de cuentas copiado. Listo para pegar en WhatsApp.");
     };
 
     window.confirmCloseRound = async () => {
+      playFeedback('yape');
       const c150 = currentSession.count150;
       const c100 = currentSession.count100;
       const yape = currentSession.yapeCount;
-      const totalMoney = (c150 * 1.5) + (c100 * 1.0);
+      const exp = getExpensesSummary();
+
+      const totalGross = (c150 * 1.5) + (c100 * 1.0);
       const yapeMoney = yape * 1.5;
-      const cashMoney = Math.max(0, totalMoney - yapeMoney);
+      const cashGross = Math.max(0, totalGross - yapeMoney);
+      const cashNet = cashGross - exp.total;
+      const netProfitTotal = totalGross - exp.total;
 
       await addDoc(collection(db, "completed_rounds"), {
         userId: currentUser.id,
@@ -578,9 +1177,12 @@ Hora: ${currentSession.startedAt} - ${now}
         count150: c150,
         count100: c100,
         yapeCount: yape,
-        cashMoney,
-        yapeMoney,
-        totalMoney,
+        grossMoney: totalGross,
+        expensesTotal: exp.total,
+        expensesBreakdown: { comidas: exp.comidas, flete: exp.flete, otros: exp.otros },
+        cashMoney: cashNet,
+        yapeMoney: yapeMoney,
+        totalMoney: netProfitTotal,
         reportText: buildReportText(),
         closedAt: Date.now(),
         closedTimeStr: new Date().toLocaleString('es-PE')
@@ -590,6 +1192,7 @@ Hora: ${currentSession.startedAt} - ${now}
       currentSession.count150 = 0;
       currentSession.count100 = 0;
       currentSession.yapeCount = 0;
+      currentSession.expenses = [];
       currentSession.startedAt = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
       currentSession.updatedAt = Date.now();
       actionHistory = [];
@@ -608,6 +1211,7 @@ Hora: ${currentSession.startedAt} - ${now}
     }
 
     window.switchAdminTab = (tab) => {
+      playFeedback('key');
       ['live', 'history', 'users'].forEach(t => {
         document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
@@ -621,7 +1225,7 @@ Hora: ${currentSession.startedAt} - ${now}
 
     function listenAdminData() {
       unsubLive = onSnapshot(collection(db, "active_sessions"), (snap) => {
-        let globalTotal = 0, globalCash = 0, globalYape = 0;
+        let globalNet = 0, globalCashNet = 0, globalYape = 0, globalExp = 0;
         const listEl = document.getElementById('admin-live-list');
         listEl.innerHTML = "";
 
@@ -631,13 +1235,17 @@ Hora: ${currentSession.startedAt} - ${now}
 
         snap.forEach((docSnap) => {
           const s = docSnap.data();
-          const total = (s.count150 * 1.5) + (s.count100 * 1.0);
+          const gross = (s.count150 * 1.5) + (s.count100 * 1.0);
           const yape = s.yapeCount * 1.5;
-          const cash = Math.max(0, total - yape);
+          const cashGross = Math.max(0, gross - yape);
+          const expTotal = (s.expenses || []).reduce((acc, item) => acc + (parseFloat(item.amount) || 0), 0);
+          const cashNet = cashGross - expTotal;
+          const netTotal = gross - expTotal;
 
-          globalTotal += total;
-          globalCash += cash;
+          globalNet += netTotal;
+          globalCashNet += cashNet;
           globalYape += yape;
+          globalExp += expTotal;
 
           listEl.innerHTML += `
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
@@ -646,21 +1254,24 @@ Hora: ${currentSession.startedAt} - ${now}
                   <span class="bg-emerald-500/20 text-emerald-400 text-[11px] font-black px-2 py-0.5 rounded">${s.unit}</span>
                   <span class="text-sm font-bold text-white ml-1.5">${s.userName}</span>
                 </div>
-                <span class="text-xs font-bold text-zinc-400">Vuelta #${s.round}</span>
+                <span class="text-xs font-bold text-zinc-400">Rutina #${s.round}</span>
               </div>
               <div class="flex justify-between items-baseline mt-2.5 pt-2 border-t border-zinc-800/80">
-                <div class="text-xs text-zinc-400">
-                  Efect: <strong class="text-emerald-400">S/ ${cash.toFixed(2)}</strong> • Yape: <strong class="text-purple-400">S/ ${yape.toFixed(2)}</strong>
+                <div class="text-[11px] text-zinc-400 space-x-2">
+                  <span>Efect: <strong class="text-emerald-400">S/ ${cashNet.toFixed(2)}</strong></span>
+                  <span>Yape: <strong class="text-purple-400">S/ ${yape.toFixed(2)}</strong></span>
+                  <span>Gasto: <strong class="text-rose-400">-S/ ${expTotal.toFixed(2)}</strong></span>
                 </div>
-                <div class="text-lg font-black text-white">S/ ${total.toFixed(2)}</div>
+                <div class="text-base font-black text-white">S/ ${netTotal.toFixed(2)}</div>
               </div>
             </div>
           `;
         });
 
-        document.getElementById('admin-live-total').textContent = `S/ ${globalTotal.toFixed(2)}`;
-        document.getElementById('admin-live-cash').textContent = `S/ ${globalCash.toFixed(2)}`;
+        document.getElementById('admin-live-total').textContent = `S/ ${globalNet.toFixed(2)}`;
+        document.getElementById('admin-live-cash').textContent = `S/ ${globalCashNet.toFixed(2)}`;
         document.getElementById('admin-live-yape').textContent = `S/ ${globalYape.toFixed(2)}`;
+        document.getElementById('admin-live-expenses').textContent = `-S/ ${globalExp.toFixed(2)}`;
       });
 
       const qHist = query(collection(db, "completed_rounds"), orderBy("closedAt", "desc"));
@@ -668,24 +1279,25 @@ Hora: ${currentSession.startedAt} - ${now}
         const histEl = document.getElementById('admin-history-list');
         histEl.innerHTML = "";
         if (snap.empty) {
-          histEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Aún no hay vueltas cerradas.</p>`;
+          histEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Aún no hay arqueos cerrados.</p>`;
           return;
         }
         snap.forEach((docSnap) => {
           const r = docSnap.data();
           const encodedReport = encodeURIComponent(r.reportText || "");
+          const expVal = r.expensesTotal || 0;
           histEl.innerHTML += `
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
               <div class="flex justify-between items-center">
-                <span class="text-xs font-black text-sky-400">${r.unit} • Vuelta #${r.round}</span>
+                <span class="text-xs font-black text-sky-400">${r.unit} • Rutina #${r.round}</span>
                 <span class="text-[11px] text-zinc-500">${r.closedTimeStr || ''}</span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-zinc-300">${r.userName} (${r.count150 + r.count100} pax)</span>
-                <span class="text-base font-black text-white">S/ ${r.totalMoney.toFixed(2)}</span>
+                <span class="text-xs text-zinc-300">${r.userName} • Gastos: <span class="text-rose-400">-S/ ${expVal.toFixed(2)}</span></span>
+                <span class="text-base font-black text-emerald-400">Neto: S/ ${r.totalMoney.toFixed(2)}</span>
               </div>
               <button onclick="copySavedReport('${encodedReport}')" class="w-full bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 py-1.5 rounded-xl">
-                Copiar Reporte
+                Copiar Arqueo Completo
               </button>
             </div>
           `;
@@ -723,8 +1335,9 @@ Hora: ${currentSession.startedAt} - ${now}
     }
 
     window.copySavedReport = (encoded) => {
+      playFeedback('key');
       navigator.clipboard.writeText(decodeURIComponent(encoded));
-      alert("Reporte copiado.");
+      alert("Arqueo copiado.");
     };
 
     window.createCollector = async () => {
@@ -733,10 +1346,12 @@ Hora: ${currentSession.startedAt} - ${now}
       const pin = document.getElementById('new-user-pin').value.trim();
 
       if (!name || !unit || !/^\d{4}$/.test(pin)) {
-        alert("Completa nombre, unidad y un PIN de exactamente 4 números.");
+        playFeedback('error');
+        alert("Completa nombre, unidad y un PIN de exactamente 4 números para el cobrador.");
         return;
       }
 
+      playFeedback('yape');
       await addDoc(collection(db, "collectors"), {
         name,
         unit,
@@ -748,14 +1363,16 @@ Hora: ${currentSession.startedAt} - ${now}
       document.getElementById('new-user-name').value = "";
       document.getElementById('new-user-unit').value = "";
       document.getElementById('new-user-pin').value = "";
-      alert(`Cobrador ${name} creado con PIN ${pin}`);
+      alert(`Cobrador ${name} creado con PIN de 4 dígitos (${pin})`);
     };
 
     window.toggleUser = async (id, currentStatus) => {
+      playFeedback('key');
       await updateDoc(doc(db, "collectors", id), { active: !currentStatus });
     };
 
     window.deleteUser = async (id) => {
+      playFeedback('undo');
       if (confirm("¿Eliminar este cobrador permanentemente?")) {
         await deleteDoc(doc(db, "collectors", id));
       }
@@ -763,23 +1380,27 @@ Hora: ${currentSession.startedAt} - ${now}
 
     window.updateAdminPin = async () => {
       const newPin = document.getElementById('new-admin-pin').value.trim();
-      if (!/^\d{4}$/.test(newPin)) {
-        alert("El PIN debe tener 4 números.");
+      if (!/^\d{6}$/.test(newPin)) {
+        playFeedback('error');
+        alert("El PIN de Administrador debe tener 6 números.");
         return;
       }
+      playFeedback('yape');
       await setDoc(doc(db, "config", "security"), { adminPin: newPin });
       document.getElementById('new-admin-pin').value = "";
-      alert("PIN de Administrador actualizado.");
+      alert("PIN de Administrador de 6 dígitos actualizado.");
     };
 
     // ==================== SALIR ====================
     window.logout = () => {
+      playFeedback('key');
       if (unsubLive) unsubLive();
       if (unsubHistory) unsubHistory();
       if (unsubUsers) unsubUsers();
       currentUser = null;
       currentSession = null;
       document.getElementById('view-collector').classList.add('hidden');
+      document.getElementById('view-expenses').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
       document.getElementById('view-login').classList.remove('hidden');
     };
