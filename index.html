@@ -39,14 +39,8 @@
       border-radius: 4px;
     }
 
-    /* Reloj digital rojo por defecto */
     .digital-clock-red {
       color: #ef4444;
-    }
-
-    /* ==================== ESTILOS COMPARTIDOS PARA MODO HORIZONTAL ==================== */
-    body.force-landscape #app,
-    body:not(.force-portrait) {
     }
 
     @media (orientation: landscape) and (min-height: 320px) {
@@ -121,7 +115,6 @@
       }
     }
 
-    /* Forzar modo horizontal manualmente incluso si el teléfono está vertical */
     body.force-landscape .landscape-shell {
       max-width: 100% !important;
       width: 100vw !important;
@@ -192,7 +185,6 @@
 </head>
 <body class="min-h-screen flex justify-center bg-zinc-950">
 
-  <!-- CONTENEDOR PRINCIPAL -->
   <div id="app" class="landscape-shell w-full max-w-[440px] min-h-screen bg-zinc-950 flex flex-col justify-between relative border-x border-zinc-900 shadow-2xl">
 
     <!-- ==================== 1. PANTALLA DE LOGIN (PIN) ==================== -->
@@ -218,10 +210,9 @@
           </svg>
         </div>
         <h1 class="text-2xl font-black tracking-tight text-white">PASAJES PRO</h1>
-        <p id="login-subtitle" class="text-zinc-400 text-sm mt-1">Ingresa tu PIN secreto de acceso</p>
+        <p id="login-subtitle" class="text-zinc-400 text-sm mt-1">Cobrador: 4 dígitos • Admin: 6 dígitos</p>
       </div>
 
-      <!-- Indicador de Puntos PIN -->
       <div class="my-4">
         <div id="pin-dots" class="flex justify-center gap-3 mb-3">
           <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-600 transition-all"></div>
@@ -234,7 +225,6 @@
         <p id="login-error" class="text-center text-rose-400 text-xs font-semibold h-4"></p>
       </div>
 
-      <!-- Teclado Numérico Gigante -->
       <div class="grid grid-cols-3 gap-3 mb-4">
         <button onclick="pressPin('1')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">1</button>
         <button onclick="pressPin('2')" class="btn-press h-16 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl text-2xl font-bold text-white">2</button>
@@ -259,7 +249,6 @@
 
     <!-- ==================== 2. VISTA COBRADOR ==================== -->
     <div id="view-collector" class="hidden flex-1 flex flex-col justify-between p-3.5 gap-2.5">
-      <!-- Barra Superior -->
       <div class="col-topbar flex items-center justify-between bg-zinc-900/90 border border-zinc-800 px-3 py-2 rounded-2xl gap-1.5">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -269,17 +258,17 @@
           <div class="flex items-center gap-1.5 mt-0.5">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
             <span id="col-round-label" class="text-[11px] text-zinc-400 font-medium">Rutina #1</span>
-            <span id="wake-badge" class="text-[10px] text-amber-400/90 font-semibold">• Activa</span>
+            <button onclick="advanceStop()" class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md truncate max-w-[130px]">
+              📍 <span id="col-current-stop">Tacllan</span> →
+            </button>
           </div>
         </div>
 
-        <!-- Reloj Compacto Rojo (Modo Vertical) -->
         <div id="col-portrait-clock" class="bg-zinc-950 border border-red-950/70 px-2.5 py-1 rounded-xl text-center shrink-0">
           <div id="col-clock-p" class="digital-clock-red font-mono text-sm font-black tracking-tight leading-none">00:00:00</div>
           <div id="col-date-p" class="text-[9px] font-semibold text-zinc-400 mt-0.5">--</div>
         </div>
 
-        <!-- Controles: Vertical/Horizontal + Ampliar Pantalla + Salir -->
         <div class="flex items-center gap-1 shrink-0">
           <button onclick="toggleOrientationMode()" title="Alternar Vertical / Horizontal" class="btn-press bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-black px-2 py-2 rounded-xl border border-zinc-700">
             <span id="col-orient-label">V / H</span>
@@ -295,14 +284,12 @@
         </div>
       </div>
 
-      <!-- Tarjeta de Totales + Reloj iPhone Sobrio Rojo en Horizontal -->
       <div class="col-totals-card bg-zinc-900 border border-zinc-800 rounded-3xl p-3.5 shadow-lg">
-        <!-- Reloj Grande Rojo Estilo Bloqueo iPhone (Solo en Horizontal) -->
         <div id="col-landscape-lockclock" class="hidden flex-col items-center justify-center text-center py-3 mb-2 border-b border-zinc-800/70">
           <div id="col-day-l" class="text-xs font-bold uppercase tracking-[0.25em] text-zinc-400">LUNES</div>
           <div id="col-date-l" class="text-sm font-medium text-zinc-300 mt-0.5">14 de diciembre</div>
           <div class="flex items-baseline justify-center gap-2 mt-2">
-            <span id="col-clock-l" class="digital-clock-red font-mono text-6xl xl:text-7xl font-black tracking-tight leading-none">10:16:00</span>
+            <span id="col-clock-l" class="digital-clock-red font-mono text-6xl xl:text-7xl font-black tracking-tight leading-none">10:32:00</span>
             <span id="col-ampm-l" class="font-mono text-sm font-bold text-red-400/90 uppercase">PM</span>
           </div>
         </div>
@@ -320,7 +307,6 @@
           </div>
         </div>
 
-        <!-- Desglose Efectivo Neto vs Yape -->
         <div class="grid grid-cols-2 gap-2.5 mt-2.5 pt-2.5 border-t border-zinc-800/80">
           <div class="bg-zinc-950/70 rounded-2xl p-2.5 border border-zinc-800/60">
             <div class="text-[10px] font-bold text-zinc-400 uppercase">Efectivo Real Caja</div>
@@ -333,9 +319,7 @@
         </div>
       </div>
 
-      <!-- BOTONES GIGANTES DE COBRO RÁPIDO -->
       <div class="col-fare-buttons flex-1 flex flex-col gap-2.5 min-h-[250px]">
-        <!-- Botón S/ 1.50 -->
         <button onclick="addFare('normal')" class="btn-press flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 rounded-3xl p-4 flex items-center justify-between shadow-lg shadow-emerald-950/40 border border-emerald-400/30">
           <div class="text-left">
             <div class="text-xs font-black uppercase tracking-wider text-emerald-100/80">Pasaje General</div>
@@ -347,7 +331,6 @@
           </div>
         </button>
 
-        <!-- Botón S/ 1.00 -->
         <button onclick="addFare('medio')" class="btn-press flex-1 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 rounded-3xl p-4 flex items-center justify-between shadow-lg shadow-amber-950/40 border border-amber-300/40">
           <div class="text-left">
             <div class="text-xs font-black uppercase tracking-wider text-amber-950/80">Escolar / Medio</div>
@@ -359,7 +342,6 @@
           </div>
         </button>
 
-        <!-- Botón Yape S/ 1.50 -->
         <button onclick="addFare('yape')" class="btn-press h-18 py-3.5 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 rounded-3xl px-5 flex items-center justify-between shadow-lg shadow-purple-950/40 border border-purple-400/30">
           <div class="text-left">
             <div class="text-[11px] font-black uppercase tracking-wider text-purple-100">Pago Digital</div>
@@ -369,7 +351,6 @@
         </button>
       </div>
 
-      <!-- Barra Inferior: Deshacer, Gastos y Arqueo de Cuentas -->
       <div class="col-bottom-bar grid grid-cols-3 gap-2 pt-0.5">
         <button onclick="undoLastAction()" class="btn-press h-14 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-2xl font-bold text-xs text-rose-400 flex flex-col items-center justify-center gap-0.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
@@ -479,9 +460,10 @@
       <div class="grid grid-cols-3 gap-1.5 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
         <button onclick="switchAdminTab('live')" id="tab-live" class="py-2 rounded-xl text-xs font-black bg-emerald-600 text-white">En Vivo</button>
         <button onclick="switchAdminTab('history')" id="tab-history" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Arqueos</button>
-        <button onclick="switchAdminTab('users')" id="tab-users" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Usuarios</button>
+        <button onclick="switchAdminTab('users')" id="tab-users" class="py-2 rounded-xl text-xs font-bold text-zinc-400">Opciones</button>
       </div>
 
+      <!-- TAB 1: RECAUDACIÓN, PARADEROS Y UBICACIÓN EN VIVO -->
       <div id="admin-panel-live" class="flex-1 overflow-y-auto space-y-3 pr-0.5">
         <div class="bg-gradient-to-br from-emerald-950/60 to-zinc-900 border border-emerald-500/30 rounded-2xl p-4">
           <div class="text-xs font-bold uppercase text-emerald-300">Ganancia Neta Activa en Ruta</div>
@@ -493,29 +475,31 @@
           </div>
         </div>
 
-        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Unidades Trabajando Ahora</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Unidades, Paraderos y GPS</h3>
         <div id="admin-live-list" class="space-y-2.5">
           <p class="text-xs text-zinc-500 text-center py-6">Cargando unidades...</p>
         </div>
       </div>
 
+      <!-- TAB 2: HISTORIAL DE ARQUEOS -->
       <div id="admin-panel-history" class="hidden flex-1 overflow-y-auto space-y-2.5 pr-0.5">
         <div id="admin-history-list" class="space-y-2.5">
           <p class="text-xs text-zinc-500 text-center py-6">Aún no hay arqueos cerrados.</p>
         </div>
       </div>
 
+      <!-- TAB 3: OPCIONES -->
       <div id="admin-panel-users" class="hidden flex-1 overflow-y-auto space-y-4 pr-0.5">
-        <!-- Crear Nuevo Cobrador (PIN de 4 dígitos) -->
+        <!-- Crear Nuevo Cobrador (4 dígitos) -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
-          <h3 class="text-xs font-black uppercase text-emerald-400">+ Agregar Nuevo Cobrador (PIN 4 dígitos)</h3>
-          <input id="new-user-name" type="text" placeholder="Nombre (ej. Juan Pérez)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <h3 class="text-xs font-black uppercase text-emerald-400">+ Crear Nuevo Cobrador (PIN 4 dígitos)</h3>
+          <input id="new-user-name" type="text" placeholder="Nombre del cobrador" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
           <div class="grid grid-cols-2 gap-2">
-            <input id="new-user-unit" type="text" placeholder="Unidad (ej. Bus 01)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-            <input id="new-user-pin" type="tel" maxlength="4" placeholder="PIN (4 dígitos)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+            <input id="new-user-unit" type="text" placeholder="Unidad (ej. Unidad 01)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <input id="new-user-pin" type="tel" maxlength="4" placeholder="PIN 4 dígitos" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
           </div>
           <button onclick="createCollector()" class="btn-press w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-2.5 rounded-xl">
-            Guardar Cobrador
+            Guardar Nuevo Usuario
           </button>
         </div>
 
@@ -524,12 +508,22 @@
           <div id="admin-users-list" class="space-y-2"></div>
         </div>
 
-        <!-- Cambiar PIN Admin (6 dígitos) -->
+        <!-- Configurar Paraderos de Ruta -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
-          <h3 class="text-xs font-black uppercase text-amber-400">Cambiar PIN Administrador (6 dígitos)</h3>
+          <h3 class="text-xs font-black uppercase text-sky-400">Paraderos de Ruta (separados por coma)</h3>
+          <input id="route-stops-input" type="text" placeholder="Tacllan, Huaralino, Comercio, Mariano, San Miguel, Villaisan, Villasol" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+          <button onclick="saveRouteStops()" class="btn-press w-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs py-2 rounded-xl">
+            Guardar Paraderos
+          </button>
+        </div>
+
+        <!-- Cambiar Clave de Administrador (6 dígitos) -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+          <h3 class="text-xs font-black uppercase text-amber-400">Cambiar Clave de Administrador (6 dígitos)</h3>
+          <p class="text-[11px] text-zinc-400">Clave inicial por defecto: <span class="font-mono text-white">000000</span></p>
           <div class="flex gap-2">
-            <input id="new-admin-pin" type="tel" maxlength="6" placeholder="Nuevo PIN (6 dígitos)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono">
-            <button onclick="updateAdminPin()" class="btn-press bg-amber-500 text-zinc-950 font-black text-xs px-4 rounded-xl">Actualizar</button>
+            <input id="new-admin-pin" type="tel" maxlength="6" placeholder="Nueva clave (6 dígitos)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono">
+            <button onclick="updateAdminPin()" class="btn-press bg-amber-500 text-zinc-950 font-black text-xs px-4 rounded-xl">Guardar Clave</button>
           </div>
         </div>
       </div>
@@ -579,8 +573,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // ==================== ORIENTACIÓN (VERTICAL / HORIZONTAL) Y PANTALLA COMPLETA ====================
-    let manualOrientation = "auto"; // "auto" | "landscape" | "portrait"
+    // ==================== ORIENTACIÓN Y PANTALLA COMPLETA ====================
+    let manualOrientation = "auto";
 
     function syncOrientationLabels() {
       const labelLogin = document.getElementById('orient-label');
@@ -679,8 +673,7 @@
     function playFeedback(type) {
       if (navigator.vibrate) {
         if (type === 'key') navigator.vibrate(20);
-        else if (type === 'normal') navigator.vibrate(55);
-        else if (type === 'medio') navigator.vibrate(55);
+        else if (type === 'normal' || type === 'medio') navigator.vibrate(55);
         else if (type === 'yape') navigator.vibrate([35, 35, 60]);
         else if (type === 'undo') navigator.vibrate([30, 40, 30]);
         else if (type === 'error') navigator.vibrate([70, 50, 70]);
@@ -759,23 +752,36 @@
     updateClocks();
 
     // Estado Global
+    const DEFAULT_STOPS = ["Tacllan", "Huaralino", "Comercio", "Mariano", "San Miguel", "Villaisan", "Villasol"];
+    let routeStops = [...DEFAULT_STOPS];
     let pinBuffer = "";
     let currentUser = null;
     let currentSession = null;
     let actionHistory = [];
     let wakeLock = null;
+    let geoWatchId = null;
     let unsubLive = null;
     let unsubHistory = null;
     let unsubUsers = null;
 
-    // Inicializar PIN Admin 201210
+    // Inicializar PIN Admin 000000 y paraderos
     async function initSystem() {
       try {
         const configRef = doc(db, "config", "security");
         const snap = await getDoc(configRef);
-        if (!snap.exists() || snap.data().adminPin === "0000") {
-          await setDoc(configRef, { adminPin: "201210" });
+        if (!snap.exists() || !snap.data().adminPin) {
+          await setDoc(configRef, { adminPin: "000000" });
         }
+
+        const routeRef = doc(db, "config", "route");
+        const routeSnap = await getDoc(routeRef);
+        if (routeSnap.exists() && Array.isArray(routeSnap.data().stops) && routeSnap.data().stops.length > 0) {
+          routeStops = routeSnap.data().stops;
+        } else {
+          await setDoc(routeRef, { stops: DEFAULT_STOPS });
+        }
+        const stopsInput = document.getElementById('route-stops-input');
+        if (stopsInput) stopsInput.value = routeStops.join(", ");
       } catch (e) {
         console.error("Error conectando Firebase:", e);
       }
@@ -786,17 +792,34 @@
       try {
         if ('wakeLock' in navigator) {
           wakeLock = await navigator.wakeLock.request('screen');
-          document.getElementById('wake-badge').classList.remove('hidden');
         }
-      } catch (err) {
-        document.getElementById('wake-badge').classList.add('hidden');
-      }
+      } catch (err) {}
     }
-    document.addEventListener('visibilitychange', () => {
-      if (wakeLock !== null && document.visibilityState === 'visible') requestWakeLock();
-    });
 
-    // ==================== TECLADO PIN (4 DÍGITOS COBRADOR / 6 DÍGITOS ADMIN) ====================
+    function startLocationTracking() {
+      if (!('geolocation' in navigator)) return;
+      if (geoWatchId !== null) {
+        navigator.geolocation.clearWatch(geoWatchId);
+      }
+      geoWatchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          if (!currentSession || !currentUser) return;
+          currentSession.location = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            speed: pos.coords.speed || 0,
+            updatedAt: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          };
+          try {
+            await setDoc(doc(db, "active_sessions", currentUser.id), currentSession);
+          } catch (e) {}
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    }
+
+    // ==================== TECLADO PIN ====================
     window.pressPin = (digit) => {
       if (pinBuffer.length >= 6) return;
       playFeedback('key');
@@ -861,13 +884,21 @@
 
     async function verifyAdminPin() {
       const errorEl = document.getElementById('login-error');
-      errorEl.textContent = "Verificando...";
+      const attempt = pinBuffer;
+      errorEl.textContent = "Verificando clave...";
 
       try {
-        const configSnap = await getDoc(doc(db, "config", "security"));
-        const adminPin = configSnap.exists() ? configSnap.data().adminPin : "201210";
+        const configRef = doc(db, "config", "security");
+        const configSnap = await getDoc(configRef);
+        let adminPin = "000000";
 
-        if (pinBuffer === adminPin) {
+        if (!configSnap.exists()) {
+          await setDoc(configRef, { adminPin: "000000" });
+        } else if (configSnap.data().adminPin) {
+          adminPin = String(configSnap.data().adminPin);
+        }
+
+        if (attempt === adminPin) {
           playFeedback('yape');
           pinBuffer = "";
           updatePinDots();
@@ -875,13 +906,13 @@
           enterAdminMode();
         } else {
           playFeedback('error');
-          errorEl.textContent = "PIN incorrecto o usuario no registrado";
+          errorEl.textContent = "Clave de administrador incorrecta";
           pinBuffer = "";
           updatePinDots();
         }
       } catch (e) {
         playFeedback('error');
-        errorEl.textContent = "Error de permisos en Firestore. Revisa las Reglas en Firebase.";
+        errorEl.textContent = "Error al conectar con Firestore. Revisa reglas.";
         pinBuffer = "";
         updatePinDots();
       }
@@ -896,6 +927,7 @@
       document.getElementById('col-unit').textContent = user.unit;
       document.getElementById('col-name').textContent = user.name;
       requestWakeLock();
+      startLocationTracking();
 
       const sessionRef = doc(db, "active_sessions", user.id);
       const snap = await getDoc(sessionRef);
@@ -903,6 +935,7 @@
       if (snap.exists()) {
         currentSession = snap.data();
         if (!Array.isArray(currentSession.expenses)) currentSession.expenses = [];
+        if (!currentSession.currentStop) currentSession.currentStop = routeStops[0] || "Inicio";
       } else {
         currentSession = {
           userId: user.id,
@@ -913,6 +946,8 @@
           count100: 0,
           yapeCount: 0,
           expenses: [],
+          currentStop: routeStops[0] || "Inicio",
+          location: null,
           startedAt: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
           updatedAt: Date.now()
         };
@@ -921,6 +956,17 @@
       actionHistory = [];
       renderCollectorUI();
     }
+
+    window.advanceStop = async () => {
+      if (!currentSession || routeStops.length === 0) return;
+      playFeedback('key');
+      const idx = routeStops.indexOf(currentSession.currentStop);
+      const nextIdx = (idx + 1) % routeStops.length;
+      currentSession.currentStop = routeStops[nextIdx];
+      currentSession.updatedAt = Date.now();
+      renderCollectorUI();
+      await syncSessionToCloud();
+    };
 
     function getExpensesSummary() {
       const list = currentSession?.expenses || [];
@@ -947,6 +993,7 @@
       const cashReal = cashGross - exp.total;
 
       document.getElementById('col-round-label').textContent = `Rutina #${currentSession.round}`;
+      document.getElementById('col-current-stop').textContent = currentSession.currentStop || routeStops[0] || "Ruta";
       document.getElementById('col-total-pax').textContent = `${totalPax} pasajeros`;
       document.getElementById('col-total-money').textContent = `S/ ${totalGross.toFixed(2)}`;
       document.getElementById('col-expenses-badge').textContent = `Gastos: -S/ ${exp.total.toFixed(2)}`;
@@ -1098,7 +1145,7 @@
       `).join('');
     }
 
-    // ==================== ARQUEO DE CUENTAS (FINALIZAR RUTINA) ====================
+    // ==================== ARQUEO DE CUENTAS ====================
     function buildReportText() {
       const c150 = currentSession.count150;
       const c100 = currentSession.count100;
@@ -1117,6 +1164,7 @@
 
       return `📊 *ARQUEO DE CUENTAS - RUTINA #${currentSession.round}*
 Unidad: ${currentSession.unit} (${currentSession.userName})
+Paradero actual: ${currentSession.currentStop || routeStops[0] || "Ruta"}
 Horario: ${currentSession.startedAt} - ${now}
 ==============================
 ➕ *INGRESOS POR PASAJES*
@@ -1174,6 +1222,7 @@ Horario: ${currentSession.startedAt} - ${now}
         userName: currentUser.name,
         unit: currentUser.unit,
         round: currentSession.round,
+        stop: currentSession.currentStop || routeStops[0] || "Ruta",
         count150: c150,
         count100: c100,
         yapeCount: yape,
@@ -1193,6 +1242,7 @@ Horario: ${currentSession.startedAt} - ${now}
       currentSession.count100 = 0;
       currentSession.yapeCount = 0;
       currentSession.expenses = [];
+      currentSession.currentStop = routeStops[0] || "Inicio";
       currentSession.startedAt = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
       currentSession.updatedAt = Date.now();
       actionHistory = [];
@@ -1247,14 +1297,22 @@ Horario: ${currentSession.startedAt} - ${now}
           globalYape += yape;
           globalExp += expTotal;
 
+          const loc = s.location;
+          const mapHtml = loc && typeof loc.lat === 'number' && typeof loc.lng === 'number'
+            ? `<div class="mt-2 pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px]">
+                 <span class="text-zinc-400 font-mono truncate">GPS (${loc.updatedAt || ''}): ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</span>
+                 <a href="https://www.google.com/maps?q=${loc.lat},${loc.lng}" target="_blank" rel="noopener" class="bg-sky-600/20 text-sky-400 border border-sky-500/30 px-2.5 py-1 rounded-lg font-bold shrink-0">Ver en Maps</a>
+               </div>`
+            : `<div class="mt-2 pt-2 border-t border-zinc-800/60 text-[11px] text-zinc-500">Ubicación GPS aún no compartida</div>`;
+
           listEl.innerHTML += `
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
-              <div class="flex justify-between items-center">
-                <div>
+              <div class="flex justify-between items-center gap-2">
+                <div class="min-w-0">
                   <span class="bg-emerald-500/20 text-emerald-400 text-[11px] font-black px-2 py-0.5 rounded">${s.unit}</span>
                   <span class="text-sm font-bold text-white ml-1.5">${s.userName}</span>
                 </div>
-                <span class="text-xs font-bold text-zinc-400">Rutina #${s.round}</span>
+                <span class="bg-sky-500/15 text-sky-400 border border-sky-500/25 text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0">📍 ${s.currentStop || 'Ruta'}</span>
               </div>
               <div class="flex justify-between items-baseline mt-2.5 pt-2 border-t border-zinc-800/80">
                 <div class="text-[11px] text-zinc-400 space-x-2">
@@ -1264,6 +1322,7 @@ Horario: ${currentSession.startedAt} - ${now}
                 </div>
                 <div class="text-base font-black text-white">S/ ${netTotal.toFixed(2)}</div>
               </div>
+              ${mapHtml}
             </div>
           `;
         });
@@ -1334,6 +1393,20 @@ Horario: ${currentSession.startedAt} - ${now}
       });
     }
 
+    window.saveRouteStops = async () => {
+      const raw = document.getElementById('route-stops-input').value || "";
+      const parsed = raw.split(",").map(s => s.trim()).filter(Boolean);
+      if (parsed.length < 2) {
+        playFeedback('error');
+        alert("Ingresa al menos 2 paraderos separados por coma.");
+        return;
+      }
+      playFeedback('yape');
+      routeStops = parsed;
+      await setDoc(doc(db, "config", "route"), { stops: routeStops });
+      alert("Paraderos de ruta actualizados.");
+    };
+
     window.copySavedReport = (encoded) => {
       playFeedback('key');
       navigator.clipboard.writeText(decodeURIComponent(encoded));
@@ -1363,7 +1436,7 @@ Horario: ${currentSession.startedAt} - ${now}
       document.getElementById('new-user-name').value = "";
       document.getElementById('new-user-unit').value = "";
       document.getElementById('new-user-pin').value = "";
-      alert(`Cobrador ${name} creado con PIN de 4 dígitos (${pin})`);
+      alert(`Usuario ${name} creado con PIN de 4 dígitos (${pin})`);
     };
 
     window.toggleUser = async (id, currentStatus) => {
@@ -1382,18 +1455,22 @@ Horario: ${currentSession.startedAt} - ${now}
       const newPin = document.getElementById('new-admin-pin').value.trim();
       if (!/^\d{6}$/.test(newPin)) {
         playFeedback('error');
-        alert("El PIN de Administrador debe tener 6 números.");
+        alert("La clave de Administrador debe tener 6 números.");
         return;
       }
       playFeedback('yape');
       await setDoc(doc(db, "config", "security"), { adminPin: newPin });
       document.getElementById('new-admin-pin').value = "";
-      alert("PIN de Administrador de 6 dígitos actualizado.");
+      alert("Clave de Administrador de 6 dígitos actualizada.");
     };
 
     // ==================== SALIR ====================
     window.logout = () => {
       playFeedback('key');
+      if (geoWatchId !== null) {
+        navigator.geolocation.clearWatch(geoWatchId);
+        geoWatchId = null;
+      }
       if (unsubLive) unsubLive();
       if (unsubHistory) unsubHistory();
       if (unsubUsers) unsubUsers();
@@ -1406,7 +1483,6 @@ Horario: ${currentSession.startedAt} - ${now}
     };
   </script>
 
-  <!-- Registro del Service Worker (Modo App Instalable) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
